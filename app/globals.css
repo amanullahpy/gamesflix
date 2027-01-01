@@ -2,17 +2,47 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --foreground-rgb: 0, 0, 0;
-  --background-start-rgb: 214, 219, 220;
-  --background-end-rgb: 255, 255, 255;
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-ink-950 text-ink-100 antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display tracking-tight;
+  }
+
+  /* One visible focus style for keyboard users on every page. */
+  :focus-visible {
+    outline: 2px solid theme("colors.accent.DEFAULT");
+    outline-offset: 2px;
+  }
+
+  /* 16px inputs stop iPhones zooming in when a field is tapped. */
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --foreground-rgb: 255, 255, 255;
-    --background-start-rgb: 0, 0, 0;
-    --background-end-rgb: 0, 0, 0;
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-lg text-sm font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-primary {
+    @apply btn bg-accent text-accent-ink hover:bg-accent-hover;
+  }
+  .btn-secondary {
+    @apply btn bg-ink-800 text-ink-100 border border-ink-700 hover:bg-ink-700;
+  }
+  .card {
+    @apply bg-ink-900 border border-ink-800 rounded-card;
   }
 }
 
@@ -22,6 +52,16 @@
   }
 }
 
+/* Used by the 404 page arrow. */
+@keyframes horizontal {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(-5px);
+  }
+}
 
 @keyframes float {
   0% {
@@ -37,21 +77,29 @@
   }
 }
 
-@keyframes horizontal {
-  0% {
-    transform: translateX(0);
+@keyframes textGlow {
+  from {
+    text-shadow: 0 0 5px rgba(79, 70, 229, 0.5);
   }
-  50% {
-    transform: translateX(-5px);
+  to {
+    text-shadow: 0 0 15px rgba(79, 70, 229, 0.8);
   }
-  100% {
-    transform: translateX(0);
-  }
+}
+.animate-text-glow {
+  animation: textGlow 1.5s infinite alternate;
+}
+.animate-pulse-slow {
+  animation: pulse 3s infinite;
 }
 
-@keyframes textGlow {
-  from { text-shadow: 0 0 5px rgba(79, 70, 229, 0.5); }
-  to { text-shadow: 0 0 15px rgba(79, 70, 229, 0.8); }
+/* Respect the "reduce motion" setting on every page, including older ones. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
-.animate-text-glow { animation: textGlow 1.5s infinite alternate; }
-.animate-pulse-slow { animation: pulse 3s infinite; }
