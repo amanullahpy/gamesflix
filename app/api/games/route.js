@@ -9,6 +9,9 @@ async function searchRawg(params, search) {
   return { count: data.count || 0, results: (data.results || []).map(toCard) };
 }
 
+// Room for one retry if an upstream service is slow (Vercel's default limit is 10 s).
+export const maxDuration = 30;
+
 // GET /api/games?page=1&page_size=21&search=&ordering=-rating&dates=
 // With a search, short forms are expanded ("gta 5" -> "grand theft auto 5").
 // If nothing matches, the closest known title is searched instead and returned

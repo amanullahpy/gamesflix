@@ -3,6 +3,9 @@ import { cleanSearch } from "@/lib/validate";
 import { expandAliases, bestMatches } from "@/lib/fuzzy";
 import { getTitleIndex } from "@/lib/titleIndex";
 
+// Room for one retry if an upstream service is slow (Vercel's default limit is 10 s).
+export const maxDuration = 30;
+
 // GET /api/games/suggest?q=witchr
 // Type-ahead suggestions from the cached title index. Makes no RAWG call
 // once the index is cached, so typing doesn't cost API quota.

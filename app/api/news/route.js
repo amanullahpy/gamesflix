@@ -5,6 +5,9 @@ import { ValidationError } from "@/lib/validate";
 const PAGE_SIZE = 10;
 const MAX_PAGES = 10;
 
+// Room for one retry if an upstream service is slow (Vercel's default limit is 10 s).
+export const maxDuration = 30;
+
 // GET /api/news?page=1&source=gamespot
 // 10 stories a page, up to 10 pages, newest first. Feeds are cached for 30
 // minutes, so visitors share the same fetches.
