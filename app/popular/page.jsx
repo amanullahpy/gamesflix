@@ -1,14 +1,12 @@
 "use client";
 import React, { useState, useEffect } from "react";
-import axios from "axios";
+import { apiGet } from "@/lib/client/api";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import Footer from "../components/Footer";
 import Navbar from "../components/Navbar";
 
-const API_URL = "https://api.rawg.io/api/games";
-const API_KEY = "bb957792ca944879b0eb28b31ed414ef"; // Replace with your actual API key
 
 const PopularGames = () => {
     const [popularGames, setPopularGames] = useState([]);
@@ -21,30 +19,9 @@ const PopularGames = () => {
             setLoading(true);
             setError(null);
             try {
-                const allGames = [];
-                let currentPage = 1;
-                const pageSize = 30;
-
-                while (allGames.length < 150 && currentPage <= 5) {
-                    const response = await axios.get(API_URL, {
-                        params: {
-                            key: API_KEY,
-                            page: currentPage,
-                            page_size: pageSize,
-                            ordering: "-popularity",
-                        },
-                    });
-
-                    if (response.data && response.data.results) {
-                        allGames.push(...response.data.results);
-                    } else {
-                        console.warn("No results on page:", currentPage);
-                        break;
-                    }
-                    currentPage++;
-                }
-
-                setPopularGames(allGames.slice(0, 150)); // Limit to 150 games
+                // One request to our server, which caches the RAWG results.
+                const data = await apiGet("/api/games/popular");
+                setPopularGames(data.results);
             } catch (err) {
                 console.error("Error fetching popular games:", err);
                 setError("Failed to load popular games. Please try again later.");

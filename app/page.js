@@ -1,6 +1,5 @@
 "use client";
-import React, { useEffect, useState, useCallback, useRef } from "react";
-import axios from "axios";
+import React, { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import Navbar from "./components/Navbar";
 import FeaturedSlider from "./components/FeaturedSlides";
@@ -11,9 +10,9 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useSearchParams } from 'next/navigation';
 import { FiSearch, FiX, FiClock, FiTrendingUp, FiStar } from "react-icons/fi";
 import { IoGameControllerOutline } from "react-icons/io5";
+import { apiGet } from "@/lib/client/api";
 
-const API_KEY = "bb957792ca944879b0eb28b31ed414ef";
-const API_URL = "https://api.rawg.io/api/games";
+const PAGE_SIZE = 21;
 
 // Enhanced loading screen component
 const LoadingScreen = () => (
@@ -122,44 +121,54 @@ const GamingPage = () => {
 
   const searchParams = useSearchParams();
 
-  // Function to fetch games with debouncing
-  const fetchGames = useCallback(async (isRecent = false) => {
-    const loadingState = isRecent ? setLoadingRecent : setLoading;
-    loadingState(true);
+  const [error, setError] = useState(null);
 
-    try {
-      const response = await axios.get(API_URL, {
-        params: {
-          key: API_KEY,
-          page: isRecent ? 1 : currentPage,
-          page_size: isRecent ? 6 : 21,
-          search: searchQuery || undefined,
-          ordering: isRecent ? "-released" : "-rating",
-          dates: isRecent ? "2023-01-01,2025-12-31" : undefined,
-        },
+  // Main list: refetches only when the page or the search changes.
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoading(true);
+    setError(null);
+    apiGet("/api/games", {
+      page: currentPage,
+      page_size: PAGE_SIZE,
+      search: searchQuery,
+      ordering: searchQuery ? undefined : "-rating",
+    }, { signal: controller.signal })
+      .then((data) => {
+        setGames(data.results);
+        setTotalPages(Math.ceil(data.count / PAGE_SIZE));
+        setLoading(false);
+      })
+      .catch((err) => {
+        if (err.name === "AbortError") return;
+        setError(err.message);
+        setLoading(false);
       });
-
-      if (isRecent) {
-        setRecentGames(response.data.results);
-      } else {
-        setGames(response.data.results);
-        setTotalPages(Math.ceil(response.data.count / 21));
-      }
-
-      loadingState(false);
-    } catch (error) {
-      console.error(`Error fetching ${isRecent ? "recent" : ""} games:`, error);
-      loadingState(false);
-    }
+    return () => controller.abort();
   }, [currentPage, searchQuery]);
 
+  // Recent games: refetches only when the search changes, not on every page.
   useEffect(() => {
-    fetchGames(false);
-  }, [fetchGames, currentPage, searchQuery]);
-
-  useEffect(() => {
-    fetchGames(true);
-  }, [fetchGames, searchQuery]);
+    const controller = new AbortController();
+    const year = new Date().getFullYear();
+    setLoadingRecent(true);
+    apiGet("/api/games", {
+      page_size: 6,
+      search: searchQuery,
+      ordering: "-released",
+      dates: `${year - 2}-01-01,${year}-12-31`,
+    }, { signal: controller.signal })
+      .then((data) => {
+        setRecentGames(data.results);
+        setLoadingRecent(false);
+      })
+      .catch((err) => {
+        if (err.name === "AbortError") return;
+        setRecentGames([]);
+        setLoadingRecent(false);
+      });
+    return () => controller.abort();
+  }, [searchQuery]);
 
   const handleSearch = () => {
     if (tempSearch && !searchHistory.includes(tempSearch)) {
@@ -372,6 +381,8 @@ const GamingPage = () => {
               >
                 {loading ? (
                   <LoadingScreen />
+                ) : error ? (
+                  <p role="alert" className="text-center text-red-300 py-16">{error}</p>
                 ) : (
                   <>
                     <motion.div
