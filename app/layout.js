@@ -1,4 +1,6 @@
 import "./globals.css";
+import NavProgress from "./components/ui/NavProgress";
+import BackToTop from "./components/ui/BackToTop";
 import { Inter, Space_Grotesk } from "next/font/google";
 
 const body = Inter({ subsets: ["latin"], variable: "--font-body", display: "swap" });
@@ -25,7 +27,9 @@ export default function RootLayout({ children }) {
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] btn-primary">
           Skip to content
         </a>
+        <NavProgress />
         {children}
+        <BackToTop />
       </body>
     </html>
   );

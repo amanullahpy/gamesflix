@@ -52,7 +52,7 @@ const PopularGames = () => {
         content = (
             <div className="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
                 {games.map((game, i) => (
-                    <GameCard key={game.id} game={game} rank={i + 1} priority={i < 3} />
+                    <GameCard key={game.id} game={game} rank={i + 1} priority={i < 3} index={i} />
                 ))}
             </div>
         );
