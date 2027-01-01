@@ -7,7 +7,7 @@ import EmptyState from "../../components/EmptyState";
 import { GameDetailSkeleton } from "../../components/Skeletons";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-    FaBackspace, FaGlobe, FaCalendarAlt, FaGamepad, FaStar, FaUsers, FaTag,
+    FaBackspace, FaArrowLeft, FaGlobe, FaCalendarAlt, FaGamepad, FaStar, FaUsers, FaTag,
     FaStore, FaCode, FaReddit, FaTwitch, FaYoutube, FaTrophy, FaWindows,
     FaTruck, FaCheckCircle, FaExternalLinkAlt, FaChevronDown, FaChevronUp, FaDownload,
 } from "react-icons/fa";
@@ -15,13 +15,13 @@ import {
 // Component for rendering system requirements
 const SystemRequirementsSection = ({ title, requirements }) => (
     <motion.div
-        className="p-4 sm:p-6 rounded-xl bg-gray-800/80 backdrop-blur-md shadow-md border border-gray-700/30"
+        className="p-4 sm:p-5 rounded-lg bg-ink-850 border border-ink-800 mt-3"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: 0.2 }}
     >
-        <h4 className="text-lg sm:text-xl font-bold text-yellow-400 mb-3 tracking-wide">{title}</h4>
-        <p className="text-gray-200 text-sm leading-relaxed whitespace-pre-wrap font-medium">
+        <h4 className="text-sm font-semibold uppercase tracking-wider text-ink-400 mb-2">{title}</h4>
+        <p className="text-ink-200 text-sm leading-relaxed whitespace-pre-wrap">
             {requirements || "Not Available"}
         </p>
     </motion.div>
@@ -31,7 +31,7 @@ const SystemRequirementsSection = ({ title, requirements }) => (
 const TruncatedLink = ({ url, maxLength = 25 }) => {
     const [expanded, setExpanded] = useState(false);
 
-    if (!url) return <span className="text-gray-500 italic">N/A</span>;
+    if (!url) return <span className="text-ink-500 italic">N/A</span>;
 
     const displayUrl = expanded
         ? url
@@ -45,19 +45,19 @@ const TruncatedLink = ({ url, maxLength = 25 }) => {
                 href={url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-indigo-400 hover:text-indigo-300 transition-colors duration-200 truncate max-w-[180px] sm:max-w-[250px] md:max-w-[300px]"
+                className="text-accent hover:text-accent-hover underline-offset-2 hover:underline truncate max-w-[180px] sm:max-w-[250px] md:max-w-[300px]"
             >
                 {displayUrl}
             </a>
             {url.length > maxLength && (
                 <button
                     onClick={() => setExpanded(!expanded)}
-                    className="text-indigo-400 opacity-0 group-hover:opacity-100 transition-opacity duration-200 focus:outline-none"
+                    className="text-ink-400 hover:text-white"
                 >
                     {expanded ? <FaChevronUp size={12} /> : <FaChevronDown size={12} />}
                 </button>
             )}
-            <FaExternalLinkAlt className="text-indigo-400 text-xs flex-shrink-0" />
+            <FaExternalLinkAlt className="text-ink-400 text-xs flex-shrink-0" aria-hidden="true" />
         </div>
     );
 };
@@ -153,15 +153,15 @@ const GameDetailPage = ({ params }) => {
     };
 
     const renderTabSelector = () => (
-        <div className="flex overflow-x-auto py-3 mb-6 border-b border-gray-700 sticky top-0 bg-gray-900/95 backdrop-blur-md z-10 shadow-sm">
+        <div className="flex overflow-x-auto mb-6 border-b border-ink-800 sticky top-16 bg-ink-950/95 backdrop-blur z-10 -mx-4 px-4 sm:mx-0 sm:px-0">
             {["details", "description", "ratings", "stores", "community", "requirements", "stats"].map((tab) => (
                 <motion.button
                     key={tab}
                     onClick={() => setActiveTab(tab)}
-                    className={`px-3 sm:px-4 py-2 text-sm sm:text-base md:text-lg font-semibold capitalize border-b-2 transition-colors duration-200 ${activeTab === tab ? "border-indigo-500 text-indigo-400" : "border-transparent text-gray-300 hover:text-indigo-300"
+                    className={`shrink-0 min-h-[44px] px-3 sm:px-4 text-sm font-medium capitalize border-b-2 transition-colors ${activeTab === tab ? "border-accent text-white" : "border-transparent text-ink-400 hover:text-white"
                         }`}
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
+                    role="tab"
+                    aria-selected={activeTab === tab}
                 >
                     {tab}
                 </motion.button>
@@ -171,7 +171,7 @@ const GameDetailPage = ({ params }) => {
 
     if (loading) {
         return (
-            <div className="bg-gray-900 min-h-screen">
+            <div className="bg-ink-950 min-h-screen">
                 <GameDetailSkeleton />
             </div>
         );
@@ -179,7 +179,7 @@ const GameDetailPage = ({ params }) => {
 
     if (error) {
         return (
-            <div className="min-h-screen bg-gray-900 flex items-center justify-center p-4">
+            <div className="min-h-screen bg-ink-950 flex items-center justify-center p-4">
                 <EmptyState
                     tone={notFound ? "neutral" : "error"}
                     title={notFound ? "We couldn't find that game" : "This game didn't load"}
@@ -189,12 +189,12 @@ const GameDetailPage = ({ params }) => {
                             {!notFound && (
                                 <button
                                     onClick={() => setAttempt((n) => n + 1)}
-                                    className="px-4 py-2 text-sm font-medium rounded-lg bg-indigo-600 text-white hover:bg-indigo-700"
+                                    className="btn-primary"
                                 >
                                     Try again
                                 </button>
                             )}
-                            <Link href="/" className="px-4 py-2 text-sm font-medium rounded-lg bg-gray-700 text-white hover:bg-gray-600">
+                            <Link href="/" className="btn-secondary">
                                 Back to games
                             </Link>
                         </>
@@ -211,35 +211,32 @@ const GameDetailPage = ({ params }) => {
             variants={fadeIn}
             initial="initial"
             animate="animate"
-            className="bg-gradient-to-b from-gray-900 via-gray-800 to-gray-900 min-h-screen text-white pt-6 sm:pt-8 pb-12 sm:pb-20"
+            className="bg-ink-950 min-h-screen text-ink-100 pb-16"
         >
             {/* Sticky Header */}
-            <header className="sticky top-0 z-20 bg-gray-900/90 backdrop-blur-md shadow-md">
+            <header className="sticky top-0 z-20 bg-ink-950/95 backdrop-blur border-b border-ink-800">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="flex items-center py-4 sm:py-5">
+                    <div className="flex items-center h-16 gap-2">
                         <motion.button
-                            whileHover={{ scale: 1.1 }}
-                            whileTap={{ scale: 0.95 }}
-                            className="text-2xl sm:text-3xl text-indigo-400 hover:text-indigo-300 transition-colors duration-200"
-                            onClick={() => window.history.back()}
+                            className="w-11 h-11 inline-flex items-center justify-center rounded-lg text-xl text-ink-200 hover:bg-ink-800 hover:text-white"
+                            aria-label="Go back"
+                            onClick={() => (window.history.length > 1 ? window.history.back() : (window.location.href = "/"))}
                         >
-                            <FaBackspace />
+                            <FaArrowLeft aria-hidden="true" />
                         </motion.button>
-                        <h1 className="flex-1 text-xl sm:text-2xl md:text-3xl lg:text-4xl font-extrabold text-center text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 truncate px-2 sm:px-4">
+                        <h1 className="flex-1 text-lg sm:text-2xl font-bold text-white truncate pr-11 text-center">
                             {game?.name || "Game Title"}
                         </h1>
                     </div>
                 </div>
             </header>
 
-            <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8">
+            <main id="main" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8">
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
                     {/* Left Column */}
                     <aside className="lg:col-span-1 space-y-6 sm:space-y-8">
                         <motion.div
-                            whileHover={{ scale: 1.03 }}
-                            transition={{ duration: 0.3 }}
-                            className="relative rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl aspect-video border border-gray-700/50"
+                            className="relative rounded-card overflow-hidden aspect-video border border-ink-800 bg-ink-800"
                         >
                             <GameImage
                                 src={game?.background_image}
@@ -247,8 +244,8 @@ const GameDetailPage = ({ params }) => {
                                 priority
                             />
                             {game?.rating > 0 && (
-                                <div className="absolute top-3 sm:top-4 right-3 sm:right-4 bg-indigo-600/90 backdrop-blur-sm text-white rounded-full px-2 sm:px-3 py-1 text-xs sm:text-sm font-bold shadow-md flex items-center">
-                                    <FaStar className="text-yellow-400 mr-1" /> {game.rating.toFixed(1)}/5
+                                <div className="absolute top-3 sm:top-4 right-3 sm:right-4 bg-ink-950/85 text-white rounded-md px-2 py-1 text-xs sm:text-sm font-semibold flex items-center">
+                                    <FaStar className="text-warning mr-1" aria-hidden="true" /> {game.rating.toFixed(1)}/5
                                 </div>
                             )}
                         </motion.div>
@@ -257,35 +254,34 @@ const GameDetailPage = ({ params }) => {
                             variants={cardVariants}
                             initial="initial"
                             animate="animate"
-                            whileHover="hover"
-                            className="bg-gray-800/90 backdrop-blur-md rounded-xl p-4 sm:p-6 shadow-md border border-gray-700/40"
+                            className="card p-4 sm:p-6"
                         >
-                            <h3 className="text-xl sm:text-2xl font-bold text-indigo-400 mb-4 sm:mb-5 flex items-center">
+                            <h3 className="text-lg sm:text-xl font-semibold text-white mb-3 flex items-center">
                                 <span className="mr-2">Quick Info</span>
-                                <div className="flex-grow h-px bg-gradient-to-r from-indigo-500 to-transparent"></div>
+                                <div className="flex-grow h-px bg-ink-800"></div>
                             </h3>
-                            <ul className="space-y-3 sm:space-y-4 text-gray-200 text-sm sm:text-base md:text-lg">
+                            <ul className="space-y-3 sm:space-y-4 text-ink-200 text-sm sm:text-base">
                                 <li className="flex items-center space-x-3">
-                                    <div className="bg-indigo-700/40 p-2 rounded-lg shadow-sm">
-                                        <FaCalendarAlt className="text-indigo-400" />
+                                    <div className="bg-ink-800 p-2 rounded-lg">
+                                        <FaCalendarAlt className="text-ink-300" aria-hidden="true" />
                                     </div>
                                     <span>Released: {game?.released || "N/A"}</span>
                                 </li>
                                 <li className="flex items-center space-x-3">
-                                    <div className="bg-yellow-700/40 p-2 rounded-lg shadow-sm">
-                                        <FaStar className="text-yellow-400" />
+                                    <div className="bg-ink-800 p-2 rounded-lg">
+                                        <FaStar className="text-warning" aria-hidden="true" />
                                     </div>
                                     <span>Rating: {game?.rating || 0}/5 ({game?.ratings_count || 0} votes)</span>
                                 </li>
                                 <li className="flex items-center space-x-3">
-                                    <div className="bg-green-700/40 p-2 rounded-lg shadow-sm">
-                                        <FaGamepad className="text-green-400" />
+                                    <div className="bg-ink-800 p-2 rounded-lg">
+                                        <FaGamepad className="text-ink-300" aria-hidden="true" />
                                     </div>
                                     <span>Playtime: {game?.playtime || 0} hours</span>
                                 </li>
                                 <li className="flex items-start space-x-3">
-                                    <div className="bg-blue-700/40 p-2 rounded-lg shadow-sm mt-1">
-                                        <FaGlobe className="text-blue-400" />
+                                    <div className="bg-ink-800 p-2 rounded-lg mt-1">
+                                        <FaGlobe className="text-ink-300" aria-hidden="true" />
                                     </div>
                                     <div className="flex-1">Website: <TruncatedLink url={game?.website} /></div>
                                 </li>
@@ -337,8 +333,7 @@ const GameDetailPage = ({ params }) => {
                                 variants={buttonVariants}
                                 initial="initial"
                                 animate={requestSent ? "success" : "initial"}
-                                whileHover="hover"
-                                whileTap="tap"
+                                    whileTap="tap"
                                 disabled={requestSent}
                                 onClick={handleRequestGame}
                                 className="w-full py-3 sm:py-4 bg-gradient-to-r from-teal-500 to-cyan-500 text-white rounded-xl font-semibold flex items-center justify-center space-x-2 shadow-md"
@@ -367,36 +362,35 @@ const GameDetailPage = ({ params }) => {
                             variants={cardVariants}
                             initial="initial"
                             animate="animate"
-                            whileHover="hover"
-                            className={`bg-gray-800/90 backdrop-blur-md rounded-xl p-4 sm:p-6 shadow-md border border-gray-700/40 ${activeTab !== "details" && "hidden lg:block"}`}
+                            className={`card p-4 sm:p-6 ${activeTab !== "details" && "hidden lg:block"}`}
                         >
-                            <h2 className="text-2xl sm:text-3xl font-bold text-indigo-400 mb-4 sm:mb-5 flex items-center">
+                            <h2 className="text-xl sm:text-2xl font-bold text-white mb-4 flex items-center">
                                 <span className="mr-2">Game Details</span>
-                                <div className="flex-grow h-px bg-gradient-to-r from-indigo-500 to-transparent"></div>
+                                <div className="flex-grow h-px bg-ink-800"></div>
                             </h2>
-                            <div className="space-y-3 sm:space-y-4 text-gray-200 text-sm sm:text-base md:text-lg">
+                            <div className="space-y-3 sm:space-y-4 text-ink-200 text-sm sm:text-base">
                                 <p className="flex flex-wrap items-center gap-2">
-                                    <strong className="min-w-[90px] sm:min-w-[110px] md:min-w-[120px] font-semibold text-gray-300">Genres:</strong>
+                                    <strong className="min-w-[90px] sm:min-w-[110px] md:min-w-[120px] font-semibold text-ink-300">Genres:</strong>
                                     <span className="flex-1">{game?.genres?.map((g) => g.name).join(", ") || "N/A"}</span>
                                 </p>
                                 <p className="flex flex-wrap items-center gap-2">
-                                    <strong className="min-w-[90px] sm:min-w-[110px] md:min-w-[120px] font-semibold text-gray-300">Developers:</strong>
+                                    <strong className="min-w-[90px] sm:min-w-[110px] md:min-w-[120px] font-semibold text-ink-300">Developers:</strong>
                                     <span className="flex-1">{game?.developers?.map((d) => d.name).join(", ") || "N/A"}</span>
                                 </p>
                                 <p className="flex flex-wrap items-center gap-2">
-                                    <strong className="min-w-[90px] sm:min-w-[110px] md:min-w-[120px] font-semibold text-gray-300">Publishers:</strong>
+                                    <strong className="min-w-[90px] sm:min-w-[110px] md:min-w-[120px] font-semibold text-ink-300">Publishers:</strong>
                                     <span className="flex-1">{game?.publishers?.map((p) => p.name).join(", ") || "N/A"}</span>
                                 </p>
                                 <p className="flex flex-wrap items-center gap-2">
-                                    <strong className="min-w-[90px] sm:min-w-[110px] md:min-w-[120px] font-semibold text-gray-300">Platforms:</strong>
+                                    <strong className="min-w-[90px] sm:min-w-[110px] md:min-w-[120px] font-semibold text-ink-300">Platforms:</strong>
                                     <span className="flex-1">{game?.platforms?.map((p) => p.platform.name).join(", ") || "N/A"}</span>
                                 </p>
                                 <p className="flex flex-wrap items-center gap-2">
-                                    <strong className="min-w-[90px] sm:min-w-[110px] md:min-w-[120px] font-semibold text-gray-300">ESRB Rating:</strong>
+                                    <strong className="min-w-[90px] sm:min-w-[110px] md:min-w-[120px] font-semibold text-ink-300">ESRB Rating:</strong>
                                     <span className="flex-1">{game?.esrb_rating?.name || "N/A"}</span>
                                 </p>
                                 <p className="flex flex-wrap items-center gap-2">
-                                    <strong className="min-w-[90px] sm:min-w-[110px] md:min-w-[120px] font-semibold text-gray-300">Metacritic:</strong>
+                                    <strong className="min-w-[90px] sm:min-w-[110px] md:min-w-[120px] font-semibold text-ink-300">Metacritic:</strong>
                                     <span className="flex-1">{game?.metacritic ? `${game.metacritic}/100` : "N/A"}</span>
                                 </p>
                             </div>
@@ -407,15 +401,14 @@ const GameDetailPage = ({ params }) => {
                             variants={cardVariants}
                             initial="initial"
                             animate="animate"
-                            whileHover="hover"
-                            className={`bg-gray-800/90 backdrop-blur-md rounded-xl p-4 sm:p-6 shadow-md border border-gray-700/40 ${activeTab !== "description" && activeTab !== "details" && "hidden lg:block"}`}
+                            className={`card p-4 sm:p-6 ${activeTab !== "description" && activeTab !== "details" && "hidden lg:block"}`}
                         >
-                            <h2 className="text-2xl sm:text-3xl font-bold text-purple-400 mb-4 sm:mb-5 flex items-center">
+                            <h2 className="text-xl sm:text-2xl font-bold text-white mb-4 flex items-center">
                                 <span className="mr-2">Description</span>
-                                <div className="flex-grow h-px bg-gradient-to-r from-purple-500 to-transparent"></div>
+                                <div className="flex-grow h-px bg-ink-800"></div>
                             </h2>
                             <div
-                                className="text-gray-200 text-sm max-sm:text-xs text-justify leading-relaxed prose prose-invert max-w-none"
+                               className="text-ink-200 text-sm leading-relaxed prose prose-invert max-w-none"
                                 dangerouslySetInnerHTML={{ __html: game?.description || "No description available." }}
                             />
                         </motion.article>
@@ -425,53 +418,50 @@ const GameDetailPage = ({ params }) => {
                             variants={cardVariants}
                             initial="initial"
                             animate="animate"
-                            whileHover="hover"
-                            className={`bg-gray-800/90 backdrop-blur-md rounded-xl p-4 sm:p-6 shadow-md border border-gray-700/40 ${activeTab !== "ratings" && activeTab !== "details" && "hidden lg:block"}`}
+                            className={`card p-4 sm:p-6 ${activeTab !== "ratings" && activeTab !== "details" && "hidden lg:block"}`}
                         >
-                            <h2 className="text-2xl sm:text-3xl font-bold text-teal-400 mb-4 sm:mb-5 flex items-center">
+                            <h2 className="text-xl sm:text-2xl font-bold text-white mb-4 flex items-center">
                                 <span className="mr-2">Ratings Breakdown</span>
-                                <div className="flex-grow h-px bg-gradient-to-r from-teal-500 to-transparent"></div>
+                                <div className="flex-grow h-px bg-ink-800"></div>
                             </h2>
                             <div className="grid gap-4 sm:grid-cols-2">
-                                {!game?.ratings?.length && <p className="text-gray-400 text-sm">No player ratings yet.</p>}
+                                {!game?.ratings?.length && <p className="text-ink-400 text-sm">No player ratings yet.</p>}
                                 {game?.ratings?.map((r) => (
                                     <motion.div
                                         key={r.id}
-                                        className="bg-gray-700/60 p-3 sm:p-4 rounded-lg shadow-sm"
-                                        whileHover={{ scale: 1.02, backgroundColor: "rgba(75, 85, 99, 0.8)" }}
+                                        className="bg-ink-850 border border-ink-800 p-3 sm:p-4 rounded-lg"
                                     >
                                         <div className="flex items-center justify-between mb-2">
-                                            <span className="font-semibold capitalize text-gray-200">{r.title}</span>
-                                            <span className="text-yellow-400 flex items-center text-sm sm:text-base">
+                                            <span className="font-semibold capitalize text-ink-200">{r.title}</span>
+                                            <span className="text-ink-200 flex items-center text-sm sm:text-base tabular-nums">
                                                 <FaStar className="mr-1" /> {r.percent.toFixed(1)}%
                                             </span>
                                         </div>
-                                        <div className="w-full bg-gray-600 rounded-full h-2 sm:h-3">
+                                        <div className="w-full bg-ink-700 rounded-full h-2 sm:h-3">
                                             <div
-                                                className="bg-gradient-to-r from-yellow-400 to-amber-500 h-2 sm:h-3 rounded-full"
+                                                className="bg-accent h-2 sm:h-3 rounded-full"
                                                 style={{ width: `${r.percent}%` }}
                                             />
                                         </div>
-                                        <div className="mt-2 text-xs sm:text-sm text-gray-400 text-right">{r.count} votes</div>
+                                        <div className="mt-2 text-xs sm:text-sm text-ink-400 text-right">{r.count} votes</div>
                                     </motion.div>
                                 ))}
                             </div>
                             {game?.metacritic_platforms?.length > 0 && (
                                 <div className="mt-6 sm:mt-8">
-                                    <h3 className="text-xl sm:text-2xl font-bold text-blue-400 mb-3 sm:mb-4">Metacritic Scores</h3>
+                                    <h3 className="text-lg font-semibold text-white mb-3">Metacritic Scores</h3>
                                     <div className="grid gap-4 sm:grid-cols-2">
                                         {game.metacritic_platforms.map((mp) => (
                                             <motion.div
                                                 key={mp.platform.platform}
-                                                className="bg-gray-700/60 p-3 sm:p-4 rounded-lg shadow-sm flex items-center justify-between"
-                                                whileHover={{ scale: 1.02, backgroundColor: "rgba(75, 85, 99, 0.8)" }}
+                                                className="bg-ink-850 border border-ink-800 p-3 sm:p-4 rounded-lg flex items-center justify-between"
                                             >
-                                                <span className="font-semibold text-gray-200 text-sm sm:text-base">{mp.platform.name}</span>
+                                                <span className="font-semibold text-ink-200 text-sm sm:text-base">{mp.platform.name}</span>
                                                 <a
                                                     href={mp.url}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
-                                                    className="flex items-center bg-blue-700/30 px-2 sm:px-3 py-1 rounded-full text-blue-300 text-xs sm:text-sm hover:bg-blue-700/50 transition-colors duration-200"
+                                                    className="flex items-center bg-ink-800 px-2.5 py-1 rounded-md text-ink-100 text-xs sm:text-sm hover:bg-ink-700"
                                                 >
                                                     <FaTrophy className="mr-1" /> {mp.metascore}/100
                                                 </a>
@@ -487,42 +477,39 @@ const GameDetailPage = ({ params }) => {
                             variants={cardVariants}
                             initial="initial"
                             animate="animate"
-                            whileHover="hover"
-                            className={`bg-gray-800/90 backdrop-blur-md rounded-xl p-4 sm:p-6 shadow-md border border-gray-700/40 ${activeTab !== "stores" && activeTab !== "details" && "hidden lg:block"}`}
+                            className={`card p-4 sm:p-6 ${activeTab !== "stores" && activeTab !== "details" && "hidden lg:block"}`}
                         >
-                            <h2 className="text-2xl sm:text-3xl font-bold text-green-400 mb-4 sm:mb-5 flex items-center">
+                            <h2 className="text-xl sm:text-2xl font-bold text-white mb-4 flex items-center">
                                 <span className="mr-2">Available Stores</span>
-                                <div className="flex-grow h-px bg-gradient-to-r from-green-500 to-transparent"></div>
+                                <div className="flex-grow h-px bg-ink-800"></div>
                             </h2>
                             <div className="grid gap-4 sm:grid-cols-2">
-                                {!game?.stores?.length && <p className="text-gray-400 text-sm">No stores listed.</p>}
+                                {!game?.stores?.length && <p className="text-ink-400 text-sm">No stores listed.</p>}
                                 {game?.stores?.map((s) => (
                                     <motion.div
                                         key={s.id}
-                                        className="bg-gray-700/60 p-3 sm:p-4 rounded-lg shadow-sm flex items-center space-x-3"
-                                        whileHover={{ scale: 1.02, backgroundColor: "rgba(75, 85, 99, 0.8)" }}
+                                        className="bg-ink-850 border border-ink-800 p-3 sm:p-4 rounded-lg flex items-center space-x-3"
                                     >
-                                        <div className="p-2 bg-green-700/40 rounded-lg shadow-sm">
-                                            <FaStore className="text-green-400" />
+                                        <div className="p-2 bg-ink-800 rounded-lg">
+                                            <FaStore className="text-ink-300" aria-hidden="true" />
                                         </div>
                                         <div>
-                                            <div className="font-semibold text-gray-200 text-sm sm:text-base">{s.store.name}</div>
-                                            <div className="text-xs sm:text-sm text-gray-400">{s.store.domain}</div>
+                                            <div className="font-semibold text-ink-200 text-sm sm:text-base">{s.store.name}</div>
+                                            <div className="text-xs sm:text-sm text-ink-400">{s.store.domain}</div>
                                         </div>
                                     </motion.div>
                                 ))}
                             </div>
-                            <h3 className="text-xl sm:text-2xl font-bold text-orange-400 mt-6 sm:mt-8 mb-3 sm:mb-4 flex items-center">
+                            <h3 className="text-lg font-semibold text-white mt-6 sm:mt-8 mb-3 flex items-center">
                                 <span className="mr-2">Tags</span>
-                                <div className="flex-grow h-px bg-gradient-to-r from-orange-500 to-transparent"></div>
+                                <div className="flex-grow h-px bg-ink-800"></div>
                             </h3>
                             <div className="flex flex-wrap gap-2 sm:gap-3">
-                                {!game?.tags?.length && <p className="text-gray-400 text-sm">No tags listed.</p>}
+                                {!game?.tags?.length && <p className="text-ink-400 text-sm">No tags listed.</p>}
                                 {game?.tags?.map((t) => (
                                     <motion.span
                                         key={t.id}
-                                        className="px-2 sm:px-3 py-1 bg-indigo-700/80 text-white rounded-full text-xs sm:text-sm font-medium shadow-sm"
-                                        whileHover={{ scale: 1.05, backgroundColor: "rgba(99, 102, 241, 0.9)" }}
+                                        className="px-2.5 py-1 bg-ink-800 text-ink-200 rounded-md text-xs sm:text-sm"
                                     >
                                         <FaTag className="inline mr-1 text-xs" /> {t.name}
                                     </motion.span>
@@ -535,48 +522,44 @@ const GameDetailPage = ({ params }) => {
                             variants={cardVariants}
                             initial="initial"
                             animate="animate"
-                            whileHover="hover"
-                            className={`bg-gray-800/90 backdrop-blur-md rounded-xl p-4 sm:p-6 shadow-md border border-gray-700/40 ${activeTab !== "community" && activeTab !== "details" && "hidden lg:block"}`}
+                            className={`card p-4 sm:p-6 ${activeTab !== "community" && activeTab !== "details" && "hidden lg:block"}`}
                         >
-                            <h2 className="text-2xl sm:text-3xl font-bold text-red-400 mb-4 sm:mb-5 flex items-center">
+                            <h2 className="text-xl sm:text-2xl font-bold text-white mb-4 flex items-center">
                                 <span className="mr-2">Community & Social</span>
-                                <div className="flex-grow h-px bg-gradient-to-r from-red-500 to-transparent"></div>
+                                <div className="flex-grow h-px bg-ink-800"></div>
                             </h2>
                             <div className="grid gap-4 sm:grid-cols-2">
                                 <motion.div
-                                    className="bg-red-900/20 p-3 sm:p-4 rounded-lg shadow-sm flex items-center space-x-3"
-                                    whileHover={{ scale: 1.02, backgroundColor: "rgba(239, 68, 68, 0.15)" }}
+                                    className="bg-ink-850 border border-ink-800 p-3 sm:p-4 rounded-lg flex items-center space-x-3"
                                 >
-                                    <div className="p-2 bg-red-700/40 rounded-lg shadow-sm">
-                                        <FaReddit className="text-red-400" />
+                                    <div className="p-2 bg-ink-800 rounded-lg">
+                                        <FaReddit className="text-ink-300" aria-hidden="true" />
                                     </div>
                                     <div>
-                                        <div className="font-semibold text-gray-200 text-sm sm:text-base">Reddit</div>
-                                        <div className="text-gray-300 text-xs sm:text-sm">{game?.reddit_count || 0} posts</div>
+                                        <div className="font-semibold text-ink-200 text-sm sm:text-base">Reddit</div>
+                                        <div className="text-ink-300 text-xs sm:text-sm">{game?.reddit_count || 0} posts</div>
                                     </div>
                                 </motion.div>
                                 <motion.div
-                                    className="bg-purple-900/20 p-3 sm:p-4 rounded-lg shadow-sm flex items-center space-x-3"
-                                    whileHover={{ scale: 1.02, backgroundColor: "rgba(168, 85, 247, 0.15)" }}
+                                    className="bg-ink-850 border border-ink-800 p-3 sm:p-4 rounded-lg flex items-center space-x-3"
                                 >
-                                    <div className="p-2 bg-purple-700/40 rounded-lg shadow-sm">
-                                        <FaTwitch className="text-purple-400" />
+                                    <div className="p-2 bg-ink-800 rounded-lg">
+                                        <FaTwitch className="text-ink-300" aria-hidden="true" />
                                     </div>
                                     <div>
-                                        <div className="font-semibold text-gray-200 text-sm sm:text-base">Twitch</div>
-                                        <div className="text-gray-300 text-xs sm:text-sm">{game?.twitch_count || 0} streams</div>
+                                        <div className="font-semibold text-ink-200 text-sm sm:text-base">Twitch</div>
+                                        <div className="text-ink-300 text-xs sm:text-sm">{game?.twitch_count || 0} streams</div>
                                     </div>
                                 </motion.div>
                                 <motion.div
-                                    className="bg-red-900/20 p-3 sm:p-4 rounded-lg shadow-sm flex items-center space-x-3"
-                                    whileHover={{ scale: 1.02, backgroundColor: "rgba(239, 68, 68, 0.15)" }}
+                                    className="bg-ink-850 border border-ink-800 p-3 sm:p-4 rounded-lg flex items-center space-x-3"
                                 >
-                                    <div className="p-2 bg-red-700/40 rounded-lg shadow-sm">
-                                        <FaYoutube className="text-red-400" />
+                                    <div className="p-2 bg-ink-800 rounded-lg">
+                                        <FaYoutube className="text-ink-300" aria-hidden="true" />
                                     </div>
                                     <div>
-                                        <div className="font-semibold text-gray-200 text-sm sm:text-base">YouTube</div>
-                                        <div className="text-gray-300 text-xs sm:text-sm">{game?.youtube_count || 0} videos</div>
+                                        <div className="font-semibold text-ink-200 text-sm sm:text-base">YouTube</div>
+                                        <div className="text-ink-300 text-xs sm:text-sm">{game?.youtube_count || 0} videos</div>
                                     </div>
                                 </motion.div>
                             </div>
@@ -587,20 +570,19 @@ const GameDetailPage = ({ params }) => {
                             variants={cardVariants}
                             initial="initial"
                             animate="animate"
-                            whileHover="hover"
-                            className={`bg-gray-800/90 backdrop-blur-md rounded-xl p-4 sm:p-6 shadow-md border border-gray-700/40 ${activeTab !== "requirements" && activeTab !== "details" && "hidden lg:block"}`}
+                            className={`card p-4 sm:p-6 ${activeTab !== "requirements" && activeTab !== "details" && "hidden lg:block"}`}
                         >
-                            <h2 className="text-2xl sm:text-3xl font-bold text-yellow-400 mb-4 sm:mb-5 flex items-center">
+                            <h2 className="text-xl sm:text-2xl font-bold text-white mb-4 flex items-center">
                                 <span className="mr-2">System Requirements</span>
-                                <div className="flex-grow h-px bg-gradient-to-r from-yellow-500 to-transparent"></div>
+                                <div className="flex-grow h-px bg-ink-800"></div>
                             </h2>
                             <div className="space-y-6 sm:space-y-8">
                                 {game?.platforms?.some((p) => p.requirements?.minimum || p.requirements?.recommended) ? game.platforms.map((p) =>
                                     p.requirements?.minimum || p.requirements?.recommended ? (
                                         <div key={p.platform.id}>
                                             <div className="flex items-center mb-3 sm:mb-4">
-                                                <FaWindows className="text-blue-400 mr-2 sm:mr-3 text-lg sm:text-xl" />
-                                                <h3 className="text-lg sm:text-xl md:text-2xl font-semibold text-gray-200">{p.platform.name}</h3>
+                                                <FaWindows className="text-ink-300 mr-2 sm:mr-3 text-lg sm:text-xl" aria-hidden="true" />
+                                                <h3 className="text-lg sm:text-xl md:text-2xl font-semibold text-ink-200">{p.platform.name}</h3>
                                             </div>
                                             {p.requirements.minimum && (
                                                 <SystemRequirementsSection title="Minimum Requirements" requirements={p.requirements.minimum} />
@@ -610,7 +592,7 @@ const GameDetailPage = ({ params }) => {
                                             )}
                                         </div>
                                     ) : null
-                                ) : <p className="text-gray-400 text-sm sm:text-base">No system requirements listed for this game.</p>}
+                                ) : <p className="text-ink-400 text-sm sm:text-base">No system requirements listed for this game.</p>}
                             </div>
                         </motion.article>
 
@@ -619,48 +601,44 @@ const GameDetailPage = ({ params }) => {
                             variants={cardVariants}
                             initial="initial"
                             animate="animate"
-                            whileHover="hover"
-                            className={`bg-gray-800/90 backdrop-blur-md rounded-xl p-4 sm:p-6 shadow-md border border-gray-700/40 ${activeTab !== "stats" && activeTab !== "details" && "hidden lg:block"}`}
+                            className={`card p-4 sm:p-6 ${activeTab !== "stats" && activeTab !== "details" && "hidden lg:block"}`}
                         >
-                            <h2 className="text-2xl sm:text-3xl font-bold text-pink-400 mb-4 sm:mb-5 flex items-center">
+                            <h2 className="text-xl sm:text-2xl font-bold text-white mb-4 flex items-center">
                                 <span className="mr-2">Game Stats</span>
-                                <div className="flex-grow h-px bg-gradient-to-r from-pink-500 to-transparent"></div>
+                                <div className="flex-grow h-px bg-ink-800"></div>
                             </h2>
                             <div className="grid gap-4 sm:grid-cols-2">
                                 <motion.div
-                                    className="bg-gray-700/60 p-3 sm:p-4 rounded-lg shadow-sm flex items-center space-x-3"
-                                    whileHover={{ scale: 1.02, backgroundColor: "rgba(75, 85, 99, 0.8)" }}
+                                    className="bg-ink-850 border border-ink-800 p-3 sm:p-4 rounded-lg flex items-center space-x-3"
                                 >
-                                    <div className="p-2 bg-pink-700/40 rounded-lg shadow-sm">
-                                        <FaUsers className="text-pink-400" />
+                                    <div className="p-2 bg-ink-800 rounded-lg">
+                                        <FaUsers className="text-ink-300" aria-hidden="true" />
                                     </div>
                                     <div>
-                                        <div className="font-semibold text-gray-200 text-sm sm:text-base">Added By</div>
-                                        <div className="text-gray-300 text-xs sm:text-sm">{game?.added_by_status?.owned || 0} users</div>
+                                        <div className="font-semibold text-ink-200 text-sm sm:text-base">Added By</div>
+                                        <div className="text-ink-300 text-xs sm:text-sm">{game?.added_by_status?.owned || 0} users</div>
                                     </div>
                                 </motion.div>
                                 <motion.div
-                                    className="bg-gray-700/60 p-3 sm:p-4 rounded-lg shadow-sm flex items-center space-x-3"
-                                    whileHover={{ scale: 1.02, backgroundColor: "rgba(75, 85, 99, 0.8)" }}
+                                    className="bg-ink-850 border border-ink-800 p-3 sm:p-4 rounded-lg flex items-center space-x-3"
                                 >
-                                    <div className="p-2 bg-pink-700/40 rounded-lg shadow-sm">
-                                        <FaTrophy className="text-pink-400" />
+                                    <div className="p-2 bg-ink-800 rounded-lg">
+                                        <FaTrophy className="text-ink-300" aria-hidden="true" />
                                     </div>
                                     <div>
-                                        <div className="font-semibold text-gray-200 text-sm sm:text-base">Achievements</div>
-                                        <div className="text-gray-300 text-xs sm:text-sm">{game?.achievements_count || 0}</div>
+                                        <div className="font-semibold text-ink-200 text-sm sm:text-base">Achievements</div>
+                                        <div className="text-ink-300 text-xs sm:text-sm">{game?.achievements_count || 0}</div>
                                     </div>
                                 </motion.div>
                                 <motion.div
-                                    className="bg-gray-700/60 p-3 sm:p-4 rounded-lg shadow-sm flex items-center space-x-3"
-                                    whileHover={{ scale: 1.02, backgroundColor: "rgba(75, 85, 99, 0.8)" }}
+                                    className="bg-ink-850 border border-ink-800 p-3 sm:p-4 rounded-lg flex items-center space-x-3"
                                 >
-                                    <div className="p-2 bg-pink-700/40 rounded-lg shadow-sm">
-                                        <FaCode className="text-pink-400" />
+                                    <div className="p-2 bg-ink-800 rounded-lg">
+                                        <FaCode className="text-ink-300" aria-hidden="true" />
                                     </div>
                                     <div>
-                                        <div className="font-semibold text-gray-200 text-sm sm:text-base">Developers</div>
-                                        <div className="text-gray-300 text-xs sm:text-sm">{game?.developers?.length || 0}</div>
+                                        <div className="font-semibold text-ink-200 text-sm sm:text-base">Developers</div>
+                                        <div className="text-ink-300 text-xs sm:text-sm">{game?.developers?.length || 0}</div>
                                     </div>
                                 </motion.div>
                             </div>
@@ -672,8 +650,7 @@ const GameDetailPage = ({ params }) => {
                                 variants={buttonVariants}
                                 initial="initial"
                                 animate={requestSent ? "success" : "initial"}
-                                whileHover="hover"
-                                whileTap="tap"
+                                    whileTap="tap"
                                 disabled={requestSent}
                                 onClick={handleRequestGame}
                                 className="w-full py-3 sm:py-4 bg-gradient-to-r from-teal-500 to-cyan-500 text-white rounded-xl font-semibold flex items-center justify-center space-x-2 shadow-md hover:from-teal-600 hover:to-cyan-600 transition-all duration-300"
@@ -716,14 +693,14 @@ const GameDetailPage = ({ params }) => {
                                     whileHover={{ scale: 1.1 }}
                                     whileTap={{ scale: 0.9 }}
                                     onClick={() => setShowModal(false)}
-                                    className="text-gray-400 hover:text-gray-200 transition-colors duration-200"
+                                    className="text-ink-400 hover:text-ink-200 transition-colors duration-200"
                                 >
                                     <FaBackspace className="text-lg sm:text-xl" />
                                 </motion.button>
                             </h2>
                             <div className="space-y-4 sm:space-y-6">
                                 <div>
-                                    <label className="block text-gray-200 mb-1 sm:mb-2 text-sm sm:text-base font-medium">Name</label>
+                                    <label className="block text-ink-200 mb-1 sm:mb-2 text-sm sm:text-base font-medium">Name</label>
                                     <input
                                         type="text"
                                         name="name"
@@ -734,7 +711,7 @@ const GameDetailPage = ({ params }) => {
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-gray-200 mb-1 sm:mb-2 text-sm sm:text-base font-medium">Address</label>
+                                    <label className="block text-ink-200 mb-1 sm:mb-2 text-sm sm:text-base font-medium">Address</label>
                                     <input
                                         type="text"
                                         name="address"
@@ -745,7 +722,7 @@ const GameDetailPage = ({ params }) => {
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-gray-200 mb-1 sm:mb-2 text-sm sm:text-base font-medium">Phone</label>
+                                    <label className="block text-ink-200 mb-1 sm:mb-2 text-sm sm:text-base font-medium">Phone</label>
                                     <input
                                         type="tel"
                                         name="phone"

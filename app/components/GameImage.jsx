@@ -19,8 +19,8 @@ export default function GameImage({ src, alt, className = "", width = 600, heigh
 
   if (!src || failed) {
     return (
-      <div className={`w-full h-full bg-gray-700 flex items-center justify-center ${className}`} role="img" aria-label={alt}>
-        <IoGameControllerOutline className="text-4xl text-gray-500" aria-hidden="true" />
+      <div className={`w-full h-full bg-ink-800 flex items-center justify-center ${className}`} role="img" aria-label={alt}>
+        <IoGameControllerOutline className="text-4xl text-ink-500" aria-hidden="true" />
       </div>
     );
   }

@@ -105,7 +105,7 @@ export default function SearchBox({ initialValue = "", onSearch }) {
         <label htmlFor={`${listId}-input`} className="sr-only">
           Search games
         </label>
-        <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-xl pointer-events-none" aria-hidden="true" />
+        <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-400 text-xl pointer-events-none" aria-hidden="true" />
         <input
           id={`${listId}-input`}
           ref={inputRef}
@@ -127,7 +127,7 @@ export default function SearchBox({ initialValue = "", onSearch }) {
           aria-controls={`${listId}-list`}
           aria-autocomplete="list"
           aria-activedescendant={active >= 0 ? `${listId}-opt-${active}` : undefined}
-          className="w-full pl-12 pr-24 py-3 text-base sm:text-lg text-white bg-gray-800 border border-gray-700 rounded-xl placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500 [&::-webkit-search-cancel-button]:hidden"
+          className="w-full pl-12 pr-24 py-3 text-base sm:text-lg text-white bg-ink-900 border border-ink-800 rounded-xl placeholder:text-ink-500 focus:outline-none focus:ring-2 focus:ring-accent [&::-webkit-search-cancel-button]:hidden"
         />
         {value && (
           <button
@@ -139,7 +139,7 @@ export default function SearchBox({ initialValue = "", onSearch }) {
               inputRef.current?.focus();
             }}
             aria-label="Clear search"
-            className="absolute right-14 top-1/2 -translate-y-1/2 p-2 text-gray-400 hover:text-white"
+            className="absolute right-14 top-1/2 -translate-y-1/2 p-2 text-ink-400 hover:text-white"
           >
             <FiX className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -147,7 +147,7 @@ export default function SearchBox({ initialValue = "", onSearch }) {
         <button
           type="submit"
           aria-label="Search"
-          className="absolute right-2 top-1/2 -translate-y-1/2 p-2.5 text-white bg-purple-600 hover:bg-purple-700 rounded-lg"
+          className="absolute right-2 top-1/2 -translate-y-1/2 p-2.5 bg-accent text-accent-ink hover:bg-accent-hover rounded-lg"
         >
           <FiSearch className="h-5 w-5" aria-hidden="true" />
         </button>
@@ -156,7 +156,7 @@ export default function SearchBox({ initialValue = "", onSearch }) {
           <ul
             id={`${listId}-list`}
             role="listbox"
-            className="absolute z-30 mt-2 w-full bg-gray-800 border border-gray-700 rounded-xl shadow-2xl overflow-hidden"
+            className="absolute z-30 mt-2 w-full bg-ink-900 border border-ink-800 rounded-xl shadow-2xl overflow-hidden"
           >
             {suggestions.map((s, i) => (
               <li
@@ -170,11 +170,11 @@ export default function SearchBox({ initialValue = "", onSearch }) {
                 }}
                 onMouseEnter={() => setActive(i)}
                 className={`flex items-center justify-between px-4 py-3 cursor-pointer text-sm ${
-                  i === active ? "bg-gray-700 text-white" : "text-gray-200"
+                  i === active ? "bg-ink-800 text-white" : "text-ink-200"
                 }`}
               >
                 <span className="truncate">{s.name}</span>
-                {s.released && <span className="ml-3 text-xs text-gray-500">{s.released.slice(0, 4)}</span>}
+                {s.released && <span className="ml-3 text-xs text-ink-500">{s.released.slice(0, 4)}</span>}
               </li>
             ))}
           </ul>
@@ -183,18 +183,18 @@ export default function SearchBox({ initialValue = "", onSearch }) {
 
       {history.length > 0 && (
         <div className="mt-4 flex flex-wrap items-center gap-2">
-          <span className="text-xs text-gray-400">Recent searches:</span>
+          <span className="text-xs text-ink-400">Recent searches:</span>
           {history.map((term) => (
             <button
               key={term}
               type="button"
               onClick={() => submit(term)}
-              className="px-3 py-1 text-xs bg-gray-800 border border-gray-700 hover:bg-gray-700 text-gray-200 rounded-full"
+              className="px-3 py-1 text-xs bg-ink-900 border border-ink-800 hover:bg-ink-800 text-ink-200 rounded-full"
             >
               {term}
             </button>
           ))}
-          <button type="button" onClick={clearHistory} className="text-xs text-gray-500 hover:text-gray-300 underline">
+          <button type="button" onClick={clearHistory} className="text-xs text-ink-500 hover:text-ink-300 underline">
             Clear
           </button>
         </div>

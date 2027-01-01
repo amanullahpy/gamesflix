@@ -40,7 +40,7 @@ const PopularGames = () => {
                 actions={
                     <button
                         onClick={() => setAttempt((n) => n + 1)}
-                        className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg bg-purple-600 text-white hover:bg-purple-700"
+                        className="btn-primary"
                     >
                         <FiRefreshCw aria-hidden="true" /> Try again
                     </button>
@@ -50,7 +50,7 @@ const PopularGames = () => {
     else if (!games.length) content = <EmptyState title="No popular games to show right now" message="Please check back in a little while." />;
     else
         content = (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
                 {games.map((game, i) => (
                     <GameCard key={game.id} game={game} rank={i + 1} priority={i < 3} />
                 ))}
@@ -60,10 +60,10 @@ const PopularGames = () => {
     return (
         <>
             <Navbar />
-            <main className="bg-gradient-to-b from-gray-900 to-gray-800 min-h-screen py-12 pt-28">
-                <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <h1 className="text-3xl sm:text-4xl font-extrabold text-white mb-2 text-center">Top 150 Popular Games</h1>
-                    <p className="text-gray-400 text-center mb-10">Ranked by how many RAWG players have added them.</p>
+            <main id="main" className="min-h-screen pt-28 pb-12">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6">
+                    <h1 className="text-3xl sm:text-4xl font-bold text-white">Top 150 popular games</h1>
+                    <p className="text-ink-400 mt-2 mb-8">Ranked by how many RAWG players have added them.</p>
                     {content}
                 </div>
             </main>

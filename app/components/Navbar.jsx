@@ -1,170 +1,120 @@
 "use client";
-import { useState, useEffect } from 'react';
-import Link from 'next/link';
-import Image from 'next/image';
-import { Bars3Icon, XMarkIcon } from '@heroicons/react/24/outline';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useState, useEffect } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { usePathname } from "next/navigation";
+import { Bars3Icon, XMarkIcon } from "@heroicons/react/24/outline";
+
+const LINKS = [
+  { href: "/popular", text: "Popular" },
+  { href: "/news", text: "News" },
+  { href: "/services", text: "Services" },
+  { href: "/about", text: "About" },
+  { href: "/contact", text: "Contact" },
+  { href: "https://amanullah-portfolio.vercel.app/", text: "Developer", external: true },
+];
 
 const Navbar = () => {
-    const [isOpen, setIsOpen] = useState(false);
-    const [isScrolled, setIsScrolled] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const pathname = usePathname();
 
-    useEffect(() => {
-        const handleScroll = () => {
-            if (window.scrollY > 50) {
-                setIsScrolled(true);
-            } else {
-                setIsScrolled(false);
-            }
-        };
+  useEffect(() => {
+    const onScroll = () => setIsScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
-        window.addEventListener('scroll', handleScroll);
+  // Close the menu with Escape and when the page changes.
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e) => e.key === "Escape" && setIsOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isOpen]);
+  useEffect(() => setIsOpen(false), [pathname]);
 
-        return () => {
-            window.removeEventListener('scroll', handleScroll);
-        };
-    }, []);
+  const solid = isScrolled || isOpen;
 
-    // Animation variants for desktop links
-    const linkVariants = {
-        hidden: { opacity: 0, y: -20 },
-        visible: { opacity: 1, y: 0, transition: { duration: 0.3 } },
-        hover: { scale: 1.1, color: '#a5b4fc', transition: { duration: 0.2 } },
-    };
+  const linkClass = (href) =>
+    `px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+      pathname === href ? "text-white bg-ink-800" : "text-ink-300 hover:text-white hover:bg-ink-800/60"
+    }`;
 
-    // Animation variants for mobile drawer
-    const drawerVariants = {
-        hidden: { opacity: 0, height: 0 },
-        visible: { opacity: 1, height: 'auto', transition: { duration: 0.3, ease: 'easeInOut' } },
-    };
+  return (
+    <header
+      className={`fixed top-0 inset-x-0 z-50 transition-colors ${
+        solid ? "bg-ink-950/95 backdrop-blur border-b border-ink-800" : "bg-gradient-to-b from-ink-950/80 to-transparent"
+      }`}
+    >
+      <div className="max-w-7xl mx-auto h-16 px-4 sm:px-6 flex items-center justify-between">
+        <Link href="/" className="flex items-center gap-2.5 min-h-[44px]" aria-label="GameFlex home">
+          <Image width={36} height={36} src="/logo.png" alt="" className="rounded-full" priority />
+          <span className="font-display text-xl font-bold text-white">GameFlex</span>
+        </Link>
 
-    // Background transition variants
-    const bgVariants = {
-        scrolled: {
-            backgroundColor: 'rgba(0, 0, 0, 0.5)', // Semi-transparent black
-            backdropFilter: 'blur(5px)',
-            transition: { duration: 0.3 },
-        },
-        top: {
-            backgroundColor: 'rgba(0, 0, 0, 0)', // Fully transparent
-            backdropFilter: 'blur(0px)',
-            transition: { duration: 0.3 },
-        },
-    };
+        <nav aria-label="Main" className="hidden md:flex items-center gap-1">
+          {LINKS.map((link) =>
+            link.external ? (
+              <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer" className={linkClass(link.href)}>
+                {link.text}
+              </a>
+            ) : (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={linkClass(link.href)}
+                aria-current={pathname === link.href ? "page" : undefined}
+              >
+                {link.text}
+              </Link>
+            )
+          )}
+        </nav>
 
-    return (
-        <motion.header
-            className={`fixed top-0 left-0 w-full z-50 text-white px-4 sm:px-6 py-4 shadow-lg`}
-            variants={bgVariants}
-            animate={isScrolled ? "scrolled" : "top"}
-            initial="top"
+        <button
+          type="button"
+          className="md:hidden w-11 h-11 inline-flex items-center justify-center rounded-lg text-white hover:bg-ink-800"
+          onClick={() => setIsOpen((v) => !v)}
+          aria-expanded={isOpen}
+          aria-controls="mobile-menu"
+          aria-label={isOpen ? "Close menu" : "Open menu"}
         >
-            <div className="container mx-auto flex items-center justify-between">
-                {/* Logo/Name */}
-                <Link href="/" className="flex items-center space-x-2">
-                    <motion.div
-                        initial={{ scale: 0.8, opacity: 0 }}
-                        animate={{ scale: 1, opacity: 1 }}
-                        transition={{ duration: 0.5 }}
-                    >
-                        <Image
-                            width={60}
-                            height={60}
-                            src="/logo.png"
-                            alt="Logo"
-                            className="rounded-full shadow-md"
-                        />
-                    </motion.div>
-                    <motion.span
-                        className="text-2xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-500"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        transition={{ duration: 0.5, delay: 0.2 }}
-                    >
-                        GameFlex
-                    </motion.span>
-                </Link>
+          {isOpen ? <XMarkIcon className="w-6 h-6" /> : <Bars3Icon className="w-6 h-6" />}
+        </button>
+      </div>
 
-                {/* Desktop Links */}
-                <nav className="hidden md:flex space-x-8">
-                    {[
-                        { href: "/about", text: "About" },
-                        { href: "/news", text: "News" },
-                        { href: "/popular", text: "Popular" },
-                        { href: "https://amanullah-portfolio.vercel.app/", text: "Developer" },
-                        { href: "/services", text: "Services" },
-                        { href: "/contact", text: "Contact" },
-                    ].map((link) => (
-                        <motion.div
-                            key={link.href}
-                            variants={linkVariants}
-                            initial="hidden"
-                            animate="visible"
-                            whileHover="hover"
-                        >
-                            <Link href={link.href} className="text-lg font-medium hover:text-indigo-300 transition-colors duration-200">
-                                {link.text}
-                            </Link>
-                        </motion.div>
-                    ))}
-                </nav>
-
-                {/* Mobile Menu Button */}
-                <motion.button
-                    className="md:hidden focus:outline-none p-2 rounded-full bg-indigo-600 hover:bg-indigo-700 transition-colors duration-200"
-                    onClick={() => setIsOpen(!isOpen)}
-                    whileHover={{ scale: 1.1 }}
-                    whileTap={{ scale: 0.9 }}
-                >
-                    {isOpen ? (
-                        <XMarkIcon className="w-6 h-6" />
-                    ) : (
-                        <Bars3Icon className="w-6 h-6" />
-                    )}
-                </motion.button>
-            </div>
-
-            {/* Mobile Drawer */}
-            <AnimatePresence>
-                {isOpen && (
-                    <motion.div
-                        className="md:hidden bg-gradient-to-b from-gray-700 to-gray-900 text-white shadow-md"
-                        variants={drawerVariants}
-                        initial="hidden"
-                        animate="visible"
-                        exit="hidden"
-                    >
-                        <nav className="flex flex-col space-y-4 p-6">
-                            {[
-                                { href: "/about", text: "About" },
-                                { href: "/news", text: "News" },
-                                { href: "/popular", text: "Popular" },
-                                { href: "https://amanullah-portfolio.vercel.app/", text: "Developer" },
-                                { href: "/services", text: "Services" },
-                                { href: "/contact", text: "Contact" },
-                            ].map((link) => (
-                                <motion.div
-                                    key={link.href}
-                                    initial={{ opacity: 0, x: -20 }}
-                                    animate={{ opacity: 1, x: 0 }}
-                                    transition={{ duration: 0.3, delay: 0.1 * link.href.length }}
-                                    whileHover={{ x: 10, color: '#a5b4fc' }}
-                                >
-                                    <Link
-                                        href={link.href}
-                                        className="text-lg font-medium hover:text-indigo-300 transition-colors duration-200"
-                                        onClick={() => setIsOpen(false)} // Close menu on click
-                                    >
-                                        {link.text}
-                                    </Link>
-                                </motion.div>
-                            ))}
-                        </nav>
-                    </motion.div>
-                )}
-            </AnimatePresence>
-        </motion.header>
-    );
+      {isOpen && (
+        <nav id="mobile-menu" aria-label="Main" className="md:hidden border-t border-ink-800 bg-ink-950 px-4 pb-4 pt-2">
+          {LINKS.map((link) =>
+            link.external ? (
+              <a
+                key={link.href}
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center min-h-[48px] px-3 rounded-md text-base text-ink-200 hover:bg-ink-800"
+              >
+                {link.text}
+              </a>
+            ) : (
+              <Link
+                key={link.href}
+                href={link.href}
+                aria-current={pathname === link.href ? "page" : undefined}
+                className={`flex items-center min-h-[48px] px-3 rounded-md text-base ${
+                  pathname === link.href ? "text-white bg-ink-800" : "text-ink-200 hover:bg-ink-800"
+                }`}
+              >
+                {link.text}
+              </Link>
+            )
+          )}
+        </nav>
+      )}
+    </header>
+  );
 };
 
 export default Navbar;
