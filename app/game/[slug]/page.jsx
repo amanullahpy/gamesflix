@@ -1,15 +1,16 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import { apiGet } from "@/lib/client/api";
+import { mailtoLink } from "@/lib/client/mailto";
 import Link from "next/link";
 import GameImage from "../../components/GameImage";
 import EmptyState from "../../components/EmptyState";
 import { GameDetailSkeleton } from "../../components/Skeletons";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import {
-    FaBackspace, FaArrowLeft, FaGlobe, FaCalendarAlt, FaGamepad, FaStar, FaUsers, FaTag,
+    FaArrowLeft, FaGlobe, FaCalendarAlt, FaGamepad, FaStar, FaUsers, FaTag,
     FaStore, FaCode, FaReddit, FaTwitch, FaYoutube, FaTrophy, FaWindows,
-    FaTruck, FaCheckCircle, FaExternalLinkAlt, FaChevronDown, FaChevronUp,
+    FaTruck, FaExternalLinkAlt, FaChevronDown, FaChevronUp,
 } from "react-icons/fa";
 
 // Component for rendering system requirements
@@ -69,9 +70,6 @@ const GameDetailPage = ({ params }) => {
     const [notFound, setNotFound] = useState(false);
     const [attempt, setAttempt] = useState(0);
     const id = params?.slug;
-    const [showModal, setShowModal] = useState(false);
-    const [requestSent, setRequestSent] = useState(false);
-    const [userDetails, setUserDetails] = useState({ name: "", address: "", phone: "" });
     const [activeTab, setActiveTab] = useState("details");
 
     useEffect(() => {
@@ -97,53 +95,16 @@ const GameDetailPage = ({ params }) => {
         fetchGameDetails();
     }, [id, attempt]);
 
-    useEffect(() => {
-        const handleEscape = (e) => {
-            if (e.key === "Escape") setShowModal(false);
-        };
-        if (showModal) {
-            document.body.style.overflow = "hidden";
-            window.addEventListener("keydown", handleEscape);
-        } else {
-            document.body.style.overflow = "unset";
-        }
-        return () => {
-            document.body.style.overflow = "unset";
-            window.removeEventListener("keydown", handleEscape);
-        };
-    }, [showModal]);
-
     const fadeIn = {
         initial: { opacity: 0, y: 20 },
         animate: { opacity: 1, y: 0, transition: { duration: 0.75, ease: "easeInOut" } },
     };
 
-    const buttonVariants = {
-        initial: { scale: 1, boxShadow: "0px 4px 6px rgba(0, 0, 0, 0.1)" },
-        hover: { scale: 1.05, boxShadow: "0px 6px 12px rgba(0, 0, 0, 0.2)", transition: { duration: 0.3 } },
-        tap: { scale: 0.95, boxShadow: "0px 2px 4px rgba(0, 0, 0, 0.1)", transition: { duration: 0.1 } },
-        success: { scale: 1.05, backgroundColor: "#4ade80", color: "#1e293b", boxShadow: "0px 6px 12px rgba(0, 0, 0, 0.2)", transition: { duration: 0.5 } },
-        disabled: { opacity: 0.5, cursor: "not-allowed" },
-    };
 
     const cardVariants = {
         initial: { opacity: 0, y: 20, boxShadow: "0px 4px 6px rgba(0, 0, 0, 0.1)" },
         animate: { opacity: 1, y: 0, boxShadow: "0px 4px 6px rgba(0, 0, 0, 0.1)", transition: { duration: 0.5 } },
         hover: { y: -5, boxShadow: "0px 10px 20px rgba(0, 0, 0, 0.2)", transition: { duration: 0.3 } },
-    };
-
-    const handleRequestGame = () => setShowModal(true);
-    const handleInputChange = (e) => setUserDetails({ ...userDetails, [e.target.name]: e.target.value });
-    const handleSubmitRequest = () => {
-        if (!userDetails.name || !userDetails.address || !userDetails.phone) {
-            alert("Please fill in all fields to proceed.");
-            return;
-        }
-        setTimeout(() => {
-            setShowModal(false);
-            setRequestSent(true);
-            setUserDetails({ name: "", address: "", phone: "" });
-        }, 1500);
     };
 
     const renderTabSelector = () => (
@@ -307,29 +268,22 @@ const GameDetailPage = ({ params }) => {
                             )}
                         </section>
 
-                        <div className="lg:hidden">
-                            <motion.button
-                                variants={buttonVariants}
-                                initial="initial"
-                                animate={requestSent ? "success" : "initial"}
-                                    whileTap="tap"
-                                disabled={requestSent}
-                                onClick={handleRequestGame}
-                                className="w-full py-3 sm:py-4 bg-gradient-to-r from-teal-500 to-cyan-500 text-white rounded-xl font-semibold flex items-center justify-center space-x-2 shadow-md"
+                        {/* Delivery request: opens the visitor's email app, nothing is sent by the site */}
+                        <section className="card p-4 sm:p-6" aria-labelledby="request-heading">
+                            <h3 id="request-heading" className="text-lg font-semibold text-white">Want a copy delivered?</h3>
+                            <p className="mt-1 text-sm text-ink-400">
+                                Send us a request by email with your name, address and phone number, and we&apos;ll reply with the details.
+                            </p>
+                            <a
+                                href={mailtoLink({
+                                    subject: `Game delivery request: ${game?.name || "a game"}`,
+                                    body: `Hi,\n\nI'd like to request ${game?.name || "this game"}.\n\nName:\nAddress:\nPhone:\nPlatform (PC, PlayStation, Xbox, Switch):\n\nThanks,`,
+                                })}
+                                className="btn-secondary w-full mt-4"
                             >
-                                {requestSent ? (
-                                    <>
-                                        <FaCheckCircle className="text-lg sm:text-xl" />
-                                        <span>Request Sent!</span>
-                                    </>
-                                ) : (
-                                    <>
-                                        <FaTruck className="text-lg sm:text-xl" />
-                                        <span>Request Game Delivery</span>
-                                    </>
-                                )}
-                            </motion.button>
-                        </div>
+                                <FaTruck aria-hidden="true" /> Request by email
+                            </a>
+                        </section>
                     </aside>
 
                     {/* Right Column */}
@@ -627,117 +581,10 @@ const GameDetailPage = ({ params }) => {
                             </div>
                         </motion.article>
 
-                        {/* Desktop Request Button */}
-                        <div className="hidden lg:block">
-                            <motion.button
-                                variants={buttonVariants}
-                                initial="initial"
-                                animate={requestSent ? "success" : "initial"}
-                                    whileTap="tap"
-                                disabled={requestSent}
-                                onClick={handleRequestGame}
-                                className="w-full py-3 sm:py-4 bg-gradient-to-r from-teal-500 to-cyan-500 text-white rounded-xl font-semibold flex items-center justify-center space-x-2 shadow-md hover:from-teal-600 hover:to-cyan-600 transition-all duration-300"
-                            >
-                                {requestSent ? (
-                                    <>
-                                        <FaCheckCircle className="text-lg sm:text-xl" />
-                                        <span>Request Sent!</span>
-                                    </>
-                                ) : (
-                                    <>
-                                        <FaTruck className="text-lg sm:text-xl" />
-                                        <span>Request Game Delivery</span>
-                                    </>
-                                )}
-                            </motion.button>
-                        </div>
                     </section>
                 </div>
             </main>
 
-            {/* Request Modal */}
-            <AnimatePresence>
-                {showModal && (
-                    <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 sm:p-6"
-                    >
-                        <motion.div
-                            initial={{ scale: 0.9, opacity: 0 }}
-                            animate={{ scale: 1, opacity: 1 }}
-                            exit={{ scale: 0.9, opacity: 0 }}
-                            className="bg-gray-800/95 backdrop-blur-md rounded-2xl p-6 sm:p-8 w-full max-w-md shadow-2xl border border-gray-700/50"
-                        >
-                            <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-indigo-400 mb-4 sm:mb-6 flex items-center justify-between">
-                                <span>Request Game Delivery</span>
-                                <motion.button
-                                    whileHover={{ scale: 1.1 }}
-                                    whileTap={{ scale: 0.9 }}
-                                    onClick={() => setShowModal(false)}
-                                    className="text-ink-400 hover:text-ink-200 transition-colors duration-200"
-                                >
-                                    <FaBackspace className="text-lg sm:text-xl" />
-                                </motion.button>
-                            </h2>
-                            <div className="space-y-4 sm:space-y-6">
-                                <div>
-                                    <label className="block text-ink-200 mb-1 sm:mb-2 text-sm sm:text-base font-medium">Name</label>
-                                    <input
-                                        type="text"
-                                        name="name"
-                                        value={userDetails.name}
-                                        onChange={handleInputChange}
-                                        className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-gray-900/70 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200 text-sm sm:text-base"
-                                        placeholder="Enter your name"
-                                    />
-                                </div>
-                                <div>
-                                    <label className="block text-ink-200 mb-1 sm:mb-2 text-sm sm:text-base font-medium">Address</label>
-                                    <input
-                                        type="text"
-                                        name="address"
-                                        value={userDetails.address}
-                                        onChange={handleInputChange}
-                                        className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-gray-900/70 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200 text-sm sm:text-base"
-                                        placeholder="Enter delivery address"
-                                    />
-                                </div>
-                                <div>
-                                    <label className="block text-ink-200 mb-1 sm:mb-2 text-sm sm:text-base font-medium">Phone</label>
-                                    <input
-                                        type="tel"
-                                        name="phone"
-                                        value={userDetails.phone}
-                                        onChange={handleInputChange}
-                                        className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-gray-900/70 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200 text-sm sm:text-base"
-                                        placeholder="Enter phone number"
-                                    />
-                                </div>
-                                <div className="flex gap-3 sm:gap-4">
-                                    <motion.button
-                                        whileHover={{ scale: 1.05 }}
-                                        whileTap={{ scale: 0.95 }}
-                                        onClick={() => setShowModal(false)}
-                                        className="flex-1 py-2 sm:py-3 bg-gray-700 text-white rounded-lg hover:bg-gray-600 transition-colors duration-200 text-sm sm:text-base font-medium shadow-sm"
-                                    >
-                                        Cancel
-                                    </motion.button>
-                                    <motion.button
-                                        whileHover={{ scale: 1.05 }}
-                                        whileTap={{ scale: 0.95 }}
-                                        onClick={handleSubmitRequest}
-                                        className="flex-1 py-2 sm:py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors duration-200 text-sm sm:text-base font-medium shadow-sm"
-                                    >
-                                        Submit
-                                    </motion.button>
-                                </div>
-                            </div>
-                        </motion.div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
         </motion.div>
     );
 };

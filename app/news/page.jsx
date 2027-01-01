@@ -1,294 +1,209 @@
 "use client";
-import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import React, { Suspense, useEffect, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { FiExternalLink, FiRefreshCw, FiWifiOff } from "react-icons/fi";
 import Navbar from "../components/Navbar";
-import { FaBell, FaClock, FaArrowRight, FaCalendarAlt, FaGamepad, FaUsers } from "react-icons/fa";
+import Footer from "../components/Footer";
+import PageHeader from "../components/PageHeader";
+import EmptyState from "../components/EmptyState";
+import Pagination from "../components/home/Pagination";
+import { apiGet } from "@/lib/client/api";
 
-const News = () => {
-    const [selectedArticle, setSelectedArticle] = useState(null);
+const SOURCES = [
+  { id: "", name: "All sources" },
+  { id: "gamespot", name: "GameSpot" },
+  { id: "pcgamer", name: "PC Gamer" },
+  { id: "polygon", name: "Polygon" },
+  { id: "eurogamer", name: "Eurogamer" },
+];
 
-    // Animation Variants
-    const containerVariants = {
-        hidden: { opacity: 0 },
-        visible: {
-            opacity: 1,
-            transition: {
-                staggerChildren: 0.2,
-                delayChildren: 0.3,
-            },
-        },
-    };
+function timeAgo(iso) {
+  if (!iso) return "";
+  const mins = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+  if (mins < 1) return "Just now";
+  if (mins < 60) return `${mins} min ago`;
+  const hours = Math.round(mins / 60);
+  if (hours < 24) return `${hours} h ago`;
+  const days = Math.round(hours / 24);
+  if (days < 7) return `${days} d ago`;
+  return new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+}
 
-    const itemVariants = {
-        hidden: { y: 20, opacity: 0, boxShadow: "0 0 0 rgba(0,0,0,0)" }, // Initial Box shadow
-        visible: {
-            y: 0,
-            opacity: 1,
-            transition: { duration: 0.5, ease: "easeOut" },
-        },
-        hover: {
-            scale: 1.02,
-            boxShadow: "0 10px 25px -5px rgba(99, 102, 241, 0.6)",
-            transition: { duration: 0.2 },
-        },
-    };
+const pulse = "bg-ink-800 rounded motion-safe:animate-pulse";
 
-    const glowVariants = {
-        animate: {
-            textShadow: [
-                "0 0 5px rgba(99, 102, 241, 0.5)",
-                "0 0 15px rgba(99, 102, 241, 0.8)",
-                "0 0 5px rgba(99, 102, 241, 0.5)",
-            ],
-            transition: { duration: 1.5, repeat: Infinity, repeatType: "reverse" },
-        },
-    };
+function NewsSkeleton() {
+  return (
+    <div role="status" className="grid gap-4 sm:gap-6">
+      <span className="sr-only">Loading news…</span>
+      {Array.from({ length: 5 }, (_, i) => (
+        <div key={i} className="card p-3 sm:p-4 flex gap-4" aria-hidden="true">
+          <div className={`${pulse} w-28 sm:w-48 aspect-[16/10] shrink-0`} />
+          <div className="flex-1 space-y-3 py-1">
+            <div className={`${pulse} h-3 w-24`} />
+            <div className={`${pulse} h-5 w-11/12`} />
+            <div className={`${pulse} h-3 w-full hidden sm:block`} />
+            <div className={`${pulse} h-3 w-4/5 hidden sm:block`} />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
 
-    return (
+function NewsCard({ item, featured }) {
+  return (
+    <article className={`card overflow-hidden group ${featured ? "" : "flex gap-4 p-3 sm:p-4"}`}>
+      <a
+        href={item.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={featured ? "block" : "flex gap-4 w-full"}
+        aria-label={`${item.title} (opens ${item.source} in a new tab)`}
+      >
+        <div
+          className={`relative overflow-hidden bg-ink-800 shrink-0 ${
+            featured ? "aspect-[16/8]" : "w-28 sm:w-48 aspect-[16/10] rounded-lg"
+          }`}
+        >
+          {item.image ? (
+            // Publisher images come from many hosts, so a plain lazy <img> is used.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={item.image}
+              alt=""
+              loading={featured ? "eager" : "lazy"}
+              referrerPolicy="no-referrer"
+              className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 motion-safe:group-hover:scale-[1.03]"
+              onError={(e) => (e.currentTarget.style.display = "none")}
+            />
+          ) : null}
+        </div>
+        <div className={featured ? "p-4 sm:p-6" : "min-w-0 flex-1 py-0.5"}>
+          <p className="text-xs text-ink-400 flex items-center gap-2">
+            <span className="font-semibold text-accent">{item.source}</span>
+            {item.publishedAt && (
+              <time dateTime={item.publishedAt}>{timeAgo(item.publishedAt)}</time>
+            )}
+          </p>
+          <h2
+            className={`mt-1.5 font-semibold text-white group-hover:text-accent transition-colors ${
+              featured ? "text-xl sm:text-3xl" : "text-base sm:text-lg line-clamp-3 sm:line-clamp-2"
+            }`}
+          >
+            {item.title}
+          </h2>
+          {item.summary && (
+            <p className={`mt-2 text-sm text-ink-300 leading-relaxed ${featured ? "sm:text-base line-clamp-3" : "hidden sm:block line-clamp-2"}`}>
+              {item.summary}
+            </p>
+          )}
+          <span className="mt-3 inline-flex items-center gap-1 text-xs text-ink-400 group-hover:text-ink-200">
+            Read on {item.source} <FiExternalLink aria-hidden="true" />
+          </span>
+        </div>
+      </a>
+    </article>
+  );
+}
+
+function NewsContent() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const page = Math.min(Math.max(parseInt(searchParams.get("page") || "1", 10) || 1, 1), 10);
+  const source = SOURCES.some((s) => s.id === searchParams.get("source")) ? searchParams.get("source") : "";
+
+  const [state, setState] = useState({ loading: true, error: null, data: null });
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setState((s) => ({ ...s, loading: true, error: null }));
+    apiGet("/api/news", { page, source }, { signal: controller.signal })
+      .then((data) => setState({ loading: false, error: null, data }))
+      .catch((err) => err.name !== "AbortError" && setState({ loading: false, error: err, data: null }));
+    return () => controller.abort();
+  }, [page, source, attempt]);
+
+  const go = (updates) => {
+    const next = new URLSearchParams(searchParams.toString());
+    Object.entries(updates).forEach(([k, v]) => (v && !(k === "page" && v === 1) ? next.set(k, String(v)) : next.delete(k)));
+    const qs = next.toString();
+    router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: true });
+  };
+
+  const { loading, error, data } = state;
+  const down = data?.sources?.filter((s) => !s.ok).map((s) => s.name) || [];
+
+  return (
+    <>
+      <div className="flex gap-2 overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0 pb-2 mb-6" role="group" aria-label="Filter by source">
+        {SOURCES.map((s) => (
+          <button
+            key={s.id || "all"}
+            onClick={() => go({ source: s.id, page: 1 })}
+            aria-pressed={source === s.id}
+            className={`shrink-0 min-h-[40px] px-4 rounded-full text-sm font-medium border transition-colors ${
+              source === s.id ? "bg-ink-100 text-ink-950 border-ink-100" : "bg-ink-900 text-ink-300 border-ink-800 hover:text-white"
+            }`}
+          >
+            {s.name}
+          </button>
+        ))}
+      </div>
+
+      {loading ? (
+        <NewsSkeleton />
+      ) : error ? (
+        <EmptyState
+          tone="error"
+          icon={FiWifiOff}
+          title="News didn't load"
+          message={error.status === 429 ? "Too many requests. Wait a minute, then try again." : error.message}
+          actions={
+            <button onClick={() => setAttempt((n) => n + 1)} className="btn-primary">
+              <FiRefreshCw aria-hidden="true" /> Try again
+            </button>
+          }
+        />
+      ) : !data.items.length ? (
+        <EmptyState
+          title="No news right now"
+          message={source ? "This source has no stories at the moment. Try all sources." : "The news sources didn't send any stories. Please check back soon."}
+          actions={source ? <button onClick={() => go({ source: "", page: 1 })} className="btn-secondary">Show all sources</button> : null}
+        />
+      ) : (
         <>
-            <Navbar heading="News Nexus" />
-            <div className="min-h-screen pt-28 bg-gradient-to-br from-gray-900 via-indigo-900 to-purple-900 pb-16 px-4 sm:px-6 lg:px-12 relative overflow-hidden">
-                {/* Futuristic Background Effects */}
-                <div className="absolute inset-0 bg-grid-pattern bg-cover bg-center opacity-10 pointer-events-none"></div>
-                <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-t from-black/80 via-transparent to-black/80 pointer-events-none"></div>
-                <motion.div
-                    className="absolute w-96 h-96 bg-indigo-500/20 rounded-full blur-3xl top-1/4 left-1/4 animate-pulse"
-                    animate={{ scale: [1, 1.2, 1], opacity: [0.3, 0.5, 0.3] }}
-                    transition={{ duration: 5, repeat: Infinity }}
-                />
-                <motion.div
-                    className="absolute w-72 h-72 bg-purple-500/20 rounded-full blur-3xl bottom-1/4 right-1/4 animate-pulse"
-                    animate={{ scale: [1, 1.1, 1], opacity: [0.3, 0.6, 0.3] }}
-                    transition={{ duration: 4, repeat: Infinity }}
-                />
-
-                <div className="max-w-6xl mx-auto relative z-10">
-                    {/* Header Section */}
-                    <motion.div
-                        initial={{ opacity: 0, y: -20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.7 }}
-                        className="text-center mb-12"
-                    >
-                        <div className="inline-block mb-4 bg-indigo-900/40 p-3 rounded-full backdrop-blur-sm">
-                            <FaBell className="text-indigo-400 text-2xl sm:text-3xl animate-pulse-slow" />
-                        </div>
-                        <h1 className="text-5xl sm:text-6xl md:text-7xl font-extrabold text-white bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 mb-4 animate-text-glow">
-                            Gaming Newsfeed
-                        </h1>
-                        <p className="text-lg sm:text-xl md:text-2xl text-gray-300 leading-relaxed max-w-3xl mx-auto tracking-wide">
-                            Plug into the pulse of the gaming universe—latest announcements, releases, and community transmissions await.
-                        </p>
-                    </motion.div>
-
-                    {/* Main Content Section */}
-                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                        {/* News Articles Column */}
-                        <motion.div
-                            className="lg:col-span-2"
-                            variants={containerVariants}
-                            initial="hidden"
-                            animate="visible"
-                        >
-                            <div className="space-y-8">
-                                {/* Feature Article */}
-                                <motion.div
-                                    variants={itemVariants}
-                                    initial="hidden"
-                                    animate="visible"
-                                    whileHover="hover"
-                                    onClick={() => setSelectedArticle("feature")}
-                                    className="relative overflow-hidden bg-gray-800/90 backdrop-blur-xl rounded-2xl shadow-2xl cursor-pointer border border-indigo-500/50"
-                                >
-                                    <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/20 to-purple-600/20 opacity-30"></div>
-                                    <div className="p-6 sm:p-8 relative z-10">
-                                        <div className="flex flex-wrap items-center gap-3 mb-4">
-                                            <span className="bg-indigo-600/80 text-white px-3 py-1 rounded-full text-sm sm:text-base font-medium flex items-center">
-                                                <FaGamepad className="mr-2" /> Featured Transmission
-                                            </span>
-                                            <span className="text-gray-400 text-sm sm:text-base flex items-center">
-                                                <FaCalendarAlt className="mr-2" /> 20th December 2024
-                                            </span>
-                                        </div>
-                                        <h2 className="text-2xl sm:text-3xl font-bold text-white bg-clip-text bg-gradient-to-r from-indigo-300 to-purple-300 mb-4">
-                                            GameVault Unveils AI Nexus
-                                        </h2>
-                                        <p className="text-gray-300 text-sm sm:text-lg mb-6 leading-relaxed">
-                                            GamesFlex ignites a new era with an AI-driven recommendation system, syncing with your gaming soul to deliver bespoke adventures.
-                                        </p>
-                                        <div className="flex flex-wrap justify-between items-center gap-4">
-                                            <span className="text-gray-400 text-sm sm:text-base flex items-center">
-                                                <FaClock className="mr-2" /> 5 min read
-                                            </span>
-                                            <button className="text-indigo-400 hover:text-indigo-300 flex items-center transition-colors text-sm sm:text-base">
-                                                Decode More <FaArrowRight className="ml-2" />
-                                            </button>
-                                        </div>
-                                    </div>
-                                </motion.div>
-
-                                {/* Regular Articles */}
-                                <motion.div
-                                    variants={itemVariants}
-                                    initial="hidden"
-                                    animate="visible"
-                                    whileHover="hover"
-                                    onClick={() => setSelectedArticle("titles")}
-                                    className="bg-gray-800/90 backdrop-blur-xl rounded-2xl shadow-2xl p-6 cursor-pointer border border-indigo-500/50"
-                                >
-                                    <div className="flex flex-wrap items-center gap-3 mb-4">
-                                        <span className="bg-blue-600/80 text-white px-3 py-1 rounded-full text-sm sm:text-base font-medium flex items-center">
-                                            <FaGamepad className="mr-2" /> New Releases
-                                        </span>
-                                        <span className="text-gray-400 text-sm sm:text-base flex items-center">
-                                            <FaCalendarAlt className="mr-2" /> 18th December 2024
-                                        </span>
-                                    </div>
-                                    <h2 className="text-xl sm:text-2xl font-bold text-blue-300 mb-4">Incoming Titles: Winter Drop</h2>
-                                    <p className="text-gray-300 text-sm sm:text-base mb-4 leading-relaxed">
-                                        Prepare for a cosmic wave of gaming bliss—exclusive indie treasures and blockbuster hits land soon.
-                                    </p>
-                                    <div className="flex flex-wrap justify-between items-center gap-4">
-                                        <span className="text-gray-400 text-sm sm:text-base flex items-center">
-                                            <FaClock className="mr-2" /> 3 min read
-                                        </span>
-                                        <button className="text-blue-400 hover:text-blue-300 flex items-center transition-colors text-sm sm:text-base">
-                                            Explore Now <FaArrowRight className="ml-2" />
-                                        </button>
-                                    </div>
-                                </motion.div>
-
-                                <motion.div
-                                    variants={itemVariants}
-                                    initial="hidden"
-                                    animate="visible"
-                                    whileHover="hover"
-                                    onClick={() => setSelectedArticle("community")}
-                                    className="bg-gray-800/90 backdrop-blur-xl rounded-2xl shadow-2xl p-6 cursor-pointer border border-indigo-500/50"
-                                >
-                                    <div className="flex flex-wrap items-center gap-3 mb-4">
-                                        <span className="bg-green-600/80 text-white px-3 py-1 rounded-full text-sm sm:text-base font-medium flex items-center">
-                                            <FaUsers className="mr-2" /> Community
-                                        </span>
-                                        <span className="text-gray-400 text-sm sm:text-base flex items-center">
-                                            <FaCalendarAlt className="mr-2" /> 15th December 2024
-                                        </span>
-                                    </div>
-                                    <h2 className="text-xl sm:text-2xl font-bold text-green-300 mb-4">Community Convergence Event</h2>
-                                    <p className="text-gray-300 text-sm sm:text-base mb-4 leading-relaxed">
-                                        Join the digital gathering—connect with creators, engage in live Q&A, and claim stellar rewards.
-                                    </p>
-                                    <div className="flex flex-wrap justify-between items-center gap-4">
-                                        <span className="text-gray-400 text-sm sm:text-base flex items-center">
-                                            <FaClock className="mr-2" /> 4 min read
-                                        </span>
-                                        <button className="text-green-400 hover:text-green-300 flex items-center transition-colors text-sm sm:text-base">
-                                            Join Now <FaArrowRight className="ml-2" />
-                                        </button>
-                                    </div>
-                                </motion.div>
-                            </div>
-                        </motion.div>
-
-                        {/* Sidebar Column */}
-                        <div className="lg:col-span-1 space-y-8">
-                            {/* Under Development Notice */}
-                            <motion.div
-                                initial={{ opacity: 0, x: 20 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                transition={{ duration: 0.7, delay: 0.5 }}
-                                className="bg-gray-800/90 backdrop-blur-xl p-6 rounded-2xl shadow-2xl border border-indigo-500/50"
-                            >
-                                <div className="inline-block mb-4 bg-indigo-900/40 p-3 rounded-full">
-                                    <FaGamepad className="text-indigo-400 text-2xl sm:text-3xl animate-pulse-slow" />
-                                </div>
-                                <h2 className="text-xl sm:text-2xl font-bold text-white bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400 mb-4 animate-text-glow">
-                                    System Upgrade in Progress
-                                </h2>
-                                <p className="text-gray-300 text-sm sm:text-base leading-relaxed">
-                                    The newsfeed is undergoing a quantum leap—expect real-time alerts and tailored streams soon.
-                                </p>
-                                <div className="w-full h-2 bg-gray-900 rounded-full mt-4 overflow-hidden">
-                                    <motion.div
-                                        className="h-full bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full"
-                                        initial={{ width: "0%" }}
-                                        animate={{ width: "75%" }}
-                                        transition={{ duration: 1.5, ease: "easeOut" }}
-                                    />
-                                </div>
-                                <p className="text-sm text-gray-400 mt-2">75% Synced</p>
-                            </motion.div>
-
-                            {/* Coming Soon Section */}
-                            <motion.div
-                                initial={{ opacity: 0, x: 20 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                transition={{ duration: 0.7, delay: 0.7 }}
-                                className="bg-gray-800/90 backdrop-blur-xl p-6 rounded-2xl shadow-2xl border border-indigo-500/50"
-                            >
-                                <h3 className="text-xl sm:text-2xl font-bold text-indigo-400 mb-4 flex items-center animate-text-glow">
-                                    <FaBell className="mr-2 animate-pulse-slow" /> Incoming Signals
-                                </h3>
-                                <ul className="space-y-4">
-                                    {[
-                                        { title: "Game Reviews", desc: "Deep dives into the latest releases" },
-                                        { title: "Developer Logs", desc: "Exclusive transmissions from creators" },
-                                        { title: "Skill Codex", desc: "Master your gaming prowess" },
-                                        { title: "Tech Beacons", desc: "Spotlight on cutting-edge gear" },
-                                    ].map((item, index) => (
-                                        <motion.li
-                                            key={index}
-                                            className="bg-gray-900/50 p-4 rounded-xl hover:bg-gray-900/70 transition-colors"
-                                            whileHover={{ scale: 1.03 }}
-                                        >
-                                            <h4 className="font-medium text-white text-sm sm:text-base">{item.title}</h4>
-                                            <p className="text-gray-400 text-xs sm:text-sm">{item.desc}</p>
-                                        </motion.li>
-                                    ))}
-                                </ul>
-                                <motion.button
-                                    whileHover={{ scale: 1.05, boxShadow: "0 0 15px rgba(79, 70, 229, 0.8)" }}
-                                    whileTap={{ scale: 0.95 }}
-                                    className="w-full mt-6 bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-medium py-3 px-4 rounded-xl shadow-lg transition-all duration-300 flex items-center justify-center gap-2"
-                                >
-                                    <FaBell /> Link to Updates
-                                </motion.button>
-                            </motion.div>
-                        </div>
-                    </div>
-
-                    {/* Newsletter Section */}
-                    <motion.div
-                        initial={{ opacity: 0, y: 30 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.7, delay: 0.9 }}
-                        className="mt-12 bg-gray-800/90 backdrop-blur-xl p-6 sm:p-8 rounded-2xl shadow-2xl border border-indigo-500/50 text-center"
-                    >
-                        <h2 className="text-2xl sm:text-3xl font-bold text-white bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400 mb-4 animate-text-glow">
-                            Stay Wired to the Grid
-                        </h2>
-                        <p className="text-gray-300 text-sm sm:text-base mb-6 max-w-2xl mx-auto leading-relaxed">
-                            Subscribe to our neural net for instant updates on games, features, and exclusive drops. Stay synced, stay ahead.
-                        </p>
-                        <div className="flex flex-col sm:flex-row gap-3 max-w-lg mx-auto">
-                            <input
-                                type="email"
-                                placeholder="Your digital ID"
-                                className="flex-grow bg-gray-900/50 border border-indigo-500/50 rounded-xl px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-indigo-400 text-sm sm:text-base"
-                            />
-                            <motion.button
-                                whileHover={{ scale: 1.05, boxShadow: "0 0 15px rgba(79, 70, 229, 0.8)" }}
-                                whileTap={{ scale: 0.95 }}
-                                className="bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-medium py-3 px-6 rounded-xl transition-all duration-300 text-sm sm:text-base"
-                            >
-                                Connect
-                            </motion.button>
-                        </div>
-                    </motion.div>
-                </div>
-            </div>
+          <div className="grid gap-4 sm:gap-6">
+            {data.items.map((item, i) => (
+              <NewsCard key={item.url} item={item} featured={i === 0 && page === 1} />
+            ))}
+          </div>
+          <Pagination current={data.page} total={data.totalPages} onChange={(p) => go({ page: p })} />
+          {down.length > 0 && (
+            <p className="mt-6 text-center text-xs text-ink-500">Couldn&apos;t reach {down.join(", ")} just now.</p>
+          )}
         </>
-    );
-};
+      )}
+    </>
+  );
+}
 
-export default News;
+export default function News() {
+  return (
+    <>
+      <Navbar />
+      <main id="main" className="max-w-4xl mx-auto px-4 sm:px-6 min-h-screen">
+        <PageHeader
+          eyebrow="News"
+          title="Latest game news"
+          intro="Headlines from GameSpot, PC Gamer, Polygon and Eurogamer, newest first. Each story opens on the publisher's site."
+        />
+        <Suspense fallback={<NewsSkeleton />}>
+          <NewsContent />
+        </Suspense>
+      </main>
+      <Footer />
+    </>
+  );
+}
