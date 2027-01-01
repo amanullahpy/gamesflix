@@ -13,7 +13,6 @@ const SOURCES = [
   { id: "", name: "All sources" },
   { id: "gamespot", name: "GameSpot" },
   { id: "pcgamer", name: "PC Gamer" },
-  { id: "polygon", name: "Polygon" },
   { id: "eurogamer", name: "Eurogamer" },
 ];
 
@@ -197,7 +196,7 @@ export default function News() {
         <PageHeader
           eyebrow="News"
           title="Latest game news"
-          intro="Headlines from GameSpot, PC Gamer, Polygon and Eurogamer, newest first. Each story opens on the publisher's site."
+          intro="Headlines from GameSpot, PC Gamer and Eurogamer, newest first. Each story opens on the publisher's site."
         />
         <Suspense fallback={<NewsSkeleton />}>
           <NewsContent />
