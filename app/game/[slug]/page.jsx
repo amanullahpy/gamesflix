@@ -449,6 +449,7 @@ export default function GameDetailPage({ params }) {
   const [attempt, setAttempt] = useState(0);
   const [pastHero, setPastHero] = useState(false);
   const [shared, setShared] = useState(false);
+  const [slow, setSlow] = useState(false);
   const titleRef = useRef(null);
   const id = params?.slug;
   const [active, setActive] = useActiveSection(Boolean(game));
@@ -461,9 +462,26 @@ export default function GameDetailPage({ params }) {
       return;
     }
     const controller = new AbortController();
+    const path = `/api/games/${encodeURIComponent(id)}`;
     setLoading(true);
+    setSlow(false);
     setError(null);
-    apiGet(`/api/games/${encodeURIComponent(id)}`, undefined, { signal: controller.signal })
+    const slowTimer = setTimeout(() => setSlow(true), 6000);
+
+    // RAWG is sometimes slow for a minute. When the server says so (502-504),
+    // ask once more by itself before showing an error.
+    const load = async () => {
+      try {
+        return await apiGet(path, undefined, { signal: controller.signal });
+      } catch (err) {
+        if (err.name === "AbortError" || ![502, 503, 504].includes(err.status)) throw err;
+        await new Promise((r) => setTimeout(r, 1500));
+        if (controller.signal.aborted) throw err;
+        return apiGet(path, undefined, { signal: controller.signal });
+      }
+    };
+
+    load()
       .then((data) => {
         setGame(data);
         setLoading(false);
@@ -473,8 +491,12 @@ export default function GameDetailPage({ params }) {
         setNotFound(err.status === 404 || err.status === 400);
         setError(err.message || "Failed to fetch game details.");
         setLoading(false);
-      });
-    return () => controller.abort();
+      })
+      .finally(() => clearTimeout(slowTimer));
+    return () => {
+      controller.abort();
+      clearTimeout(slowTimer);
+    };
   }, [id, attempt]);
 
   useEffect(() => {
@@ -558,6 +580,11 @@ export default function GameDetailPage({ params }) {
     return (
       <div className="bg-ink-950 min-h-screen">
         {topBar}
+        {slow && (
+          <p role="status" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 text-sm text-ink-300 motion-safe:animate-fade-in">
+            The games database is slow right now. Still loading…
+          </p>
+        )}
         <GameDetailSkeleton />
       </div>
     );
@@ -717,7 +744,7 @@ export default function GameDetailPage({ params }) {
               <Tags tags={game.tags} />
             </SectionCard>
 
-            <SectionCard id="specs" title="System requirements" subtitle="What your PC needs to run it, as the stores list it." delay={60}>
+            <SectionCard id="specs" title="System requirements" subtitle="What your device needs to run it, as the stores list it." delay={60}>
               <SystemRequirements platforms={game.platforms} gameName={game.name} />
             </SectionCard>
 
