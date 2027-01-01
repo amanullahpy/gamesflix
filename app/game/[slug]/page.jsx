@@ -1,7 +1,10 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import { apiGet } from "@/lib/client/api";
-import Image from "next/image";
+import Link from "next/link";
+import GameImage from "../../components/GameImage";
+import EmptyState from "../../components/EmptyState";
+import { GameDetailSkeleton } from "../../components/Skeletons";
 import { motion, AnimatePresence } from "framer-motion";
 import {
     FaBackspace, FaGlobe, FaCalendarAlt, FaGamepad, FaStar, FaUsers, FaTag,
@@ -59,22 +62,12 @@ const TruncatedLink = ({ url, maxLength = 25 }) => {
     );
 };
 
-// Loading Skeleton Component
-const LoadingSkeleton = () => (
-    <div className="animate-pulse space-y-6">
-        <div className="h-48 sm:h-64 bg-gray-700 rounded-2xl"></div>
-        <div className="space-y-4">
-            <div className="h-6 bg-gray-700 rounded w-3/4"></div>
-            <div className="h-4 bg-gray-700 rounded w-full"></div>
-            <div className="h-4 bg-gray-700 rounded w-5/6"></div>
-        </div>
-    </div>
-);
-
 const GameDetailPage = ({ params }) => {
     const [game, setGame] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const [notFound, setNotFound] = useState(false);
+    const [attempt, setAttempt] = useState(0);
     const id = params?.slug;
     const [showModal, setShowModal] = useState(false);
     const [requestSent, setRequestSent] = useState(false);
@@ -96,17 +89,19 @@ const GameDetailPage = ({ params }) => {
 
         const fetchGameDetails = async () => {
             setLoading(true);
+            setError(null);
             try {
                 const data = await apiGet(`/api/games/${encodeURIComponent(id)}`);
                 setGame(data);
                 setLoading(false);
             } catch (err) {
-                setError(err.status === 404 ? "We couldn't find that game." : err.message || "Failed to fetch game details.");
+                setNotFound(err.status === 404 || err.status === 400);
+                setError(err.message || "Failed to fetch game details.");
                 setLoading(false);
             }
         };
         fetchGameDetails();
-    }, [id]);
+    }, [id, attempt]);
 
     useEffect(() => {
         const handleEscape = (e) => {
@@ -127,17 +122,6 @@ const GameDetailPage = ({ params }) => {
     const fadeIn = {
         initial: { opacity: 0, y: 20 },
         animate: { opacity: 1, y: 0, transition: { duration: 0.75, ease: "easeInOut" } },
-    };
-
-    const glowVariants = {
-        animate: {
-            textShadow: [
-                "0 0 5px rgba(129, 140, 248, 0.5)",
-                "0 0 15px rgba(129, 140, 248, 0.8)",
-                "0 0 5px rgba(129, 140, 248, 0.5)",
-            ],
-            transition: { duration: 1.5, repeat: Infinity, repeatType: "reverse" },
-        },
     };
 
     const buttonVariants = {
@@ -187,45 +171,35 @@ const GameDetailPage = ({ params }) => {
 
     if (loading) {
         return (
-            <div className="fixed inset-0 flex items-center justify-center bg-gray-900/95 z-50">
-                <motion.div
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.5 }}
-                    className="flex flex-col items-center space-y-6"
-                >
-                    <motion.div
-                        className="w-20 sm:w-24 h-20 sm:h-24 rounded-full bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 flex items-center justify-center shadow-lg"
-                        animate={{ scale: [1, 1.15, 1], rotate: [0, 360] }}
-                        transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-                    >
-                        <FaGamepad className="text-white text-3xl sm:text-4xl" />
-                    </motion.div>
-                    <motion.h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-indigo-300" animate={glowVariants.animate}>
-                        Loading Game Details...
-                    </motion.h2>
-                </motion.div>
+            <div className="bg-gray-900 min-h-screen">
+                <GameDetailSkeleton />
             </div>
         );
     }
 
     if (error) {
         return (
-            <div className="min-h-screen bg-gray-900 flex items-center justify-center p-4 sm:p-6">
-                <motion.div
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.5 }}
-                    className="text-red-400 text-center text-lg sm:text-xl md:text-2xl font-semibold p-6 sm:p-8 bg-gray-800/90 rounded-2xl shadow-xl border border-red-500/40 max-w-md w-full"
-                >
-                    <p>{error}</p>
-                    <button
-                        onClick={() => window.location.reload()}
-                        className="mt-4 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors duration-200"
-                    >
-                        Retry
-                    </button>
-                </motion.div>
+            <div className="min-h-screen bg-gray-900 flex items-center justify-center p-4">
+                <EmptyState
+                    tone={notFound ? "neutral" : "error"}
+                    title={notFound ? "We couldn't find that game" : "This game didn't load"}
+                    message={notFound ? "The link may be wrong, or the game was removed from RAWG." : error}
+                    actions={
+                        <>
+                            {!notFound && (
+                                <button
+                                    onClick={() => setAttempt((n) => n + 1)}
+                                    className="px-4 py-2 text-sm font-medium rounded-lg bg-indigo-600 text-white hover:bg-indigo-700"
+                                >
+                                    Try again
+                                </button>
+                            )}
+                            <Link href="/" className="px-4 py-2 text-sm font-medium rounded-lg bg-gray-700 text-white hover:bg-gray-600">
+                                Back to games
+                            </Link>
+                        </>
+                    }
+                />
             </div>
         );
     }
@@ -267,13 +241,9 @@ const GameDetailPage = ({ params }) => {
                             transition={{ duration: 0.3 }}
                             className="relative rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl aspect-video border border-gray-700/50"
                         >
-                            <Image
-                                width={1920}
-                                height={1080}
-                                src={game?.background_image || "/placeholder.jpg"}
-                                alt={game?.name || "Game Image"}
-                                className="object-cover w-full h-full transition-transform duration-300"
-                                quality={90}
+                            <GameImage
+                                src={game?.background_image}
+                                alt={game?.name || "Game image"}
                                 priority
                             />
                             {game?.rating > 0 && (
@@ -463,6 +433,7 @@ const GameDetailPage = ({ params }) => {
                                 <div className="flex-grow h-px bg-gradient-to-r from-teal-500 to-transparent"></div>
                             </h2>
                             <div className="grid gap-4 sm:grid-cols-2">
+                                {!game?.ratings?.length && <p className="text-gray-400 text-sm">No player ratings yet.</p>}
                                 {game?.ratings?.map((r) => (
                                     <motion.div
                                         key={r.id}
@@ -524,6 +495,7 @@ const GameDetailPage = ({ params }) => {
                                 <div className="flex-grow h-px bg-gradient-to-r from-green-500 to-transparent"></div>
                             </h2>
                             <div className="grid gap-4 sm:grid-cols-2">
+                                {!game?.stores?.length && <p className="text-gray-400 text-sm">No stores listed.</p>}
                                 {game?.stores?.map((s) => (
                                     <motion.div
                                         key={s.id}
@@ -545,6 +517,7 @@ const GameDetailPage = ({ params }) => {
                                 <div className="flex-grow h-px bg-gradient-to-r from-orange-500 to-transparent"></div>
                             </h3>
                             <div className="flex flex-wrap gap-2 sm:gap-3">
+                                {!game?.tags?.length && <p className="text-gray-400 text-sm">No tags listed.</p>}
                                 {game?.tags?.map((t) => (
                                     <motion.span
                                         key={t.id}
@@ -622,8 +595,8 @@ const GameDetailPage = ({ params }) => {
                                 <div className="flex-grow h-px bg-gradient-to-r from-yellow-500 to-transparent"></div>
                             </h2>
                             <div className="space-y-6 sm:space-y-8">
-                                {game?.platforms?.map((p) =>
-                                    p.requirements.minimum || p.requirements.recommended ? (
+                                {game?.platforms?.some((p) => p.requirements?.minimum || p.requirements?.recommended) ? game.platforms.map((p) =>
+                                    p.requirements?.minimum || p.requirements?.recommended ? (
                                         <div key={p.platform.id}>
                                             <div className="flex items-center mb-3 sm:mb-4">
                                                 <FaWindows className="text-blue-400 mr-2 sm:mr-3 text-lg sm:text-xl" />
@@ -637,7 +610,7 @@ const GameDetailPage = ({ params }) => {
                                             )}
                                         </div>
                                     ) : null
-                                ) || <p className="text-gray-400 text-sm sm:text-base">No system requirements available.</p>}
+                                ) : <p className="text-gray-400 text-sm sm:text-base">No system requirements listed for this game.</p>}
                             </div>
                         </motion.article>
 
