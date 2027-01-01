@@ -34,3 +34,12 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+
+## RAWG API key
+
+The RAWG key lives only on the server. Set it before running or deploying:
+
+1. Copy `.env.example` to `.env.local` and fill in `RAWG_API_KEY`.
+2. On Vercel or Netlify, add `RAWG_API_KEY` under the project's environment variables.
+
+Pages call the site's own `/api/games` routes, which validate input, rate limit each visitor, and cache RAWG answers (lists for 1 hour, searches for 15 minutes, popular games for 6 hours, game details for 1 day).

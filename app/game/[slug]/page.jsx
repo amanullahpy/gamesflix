@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import axios from "axios";
+import { apiGet } from "@/lib/client/api";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -97,13 +97,11 @@ const GameDetailPage = ({ params }) => {
         const fetchGameDetails = async () => {
             setLoading(true);
             try {
-                const response = await axios.get(`https://api.rawg.io/api/games/${id}`, {
-                    params: { key: "bb957792ca944879b0eb28b31ed414ef" },
-                });
-                setGame(response.data);
+                const data = await apiGet(`/api/games/${encodeURIComponent(id)}`);
+                setGame(data);
                 setLoading(false);
             } catch (err) {
-                setError(err.response?.data?.message || "Failed to fetch game details.");
+                setError(err.status === 404 ? "We couldn't find that game." : err.message || "Failed to fetch game details.");
                 setLoading(false);
             }
         };
