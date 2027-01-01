@@ -4,6 +4,9 @@ import { withApi } from "@/lib/apiResponse";
 const TOTAL = 150;
 const PAGE_SIZE = 40; // RAWG's maximum page size
 
+// Room for one retry if an upstream service is slow (Vercel's default limit is 10 s).
+export const maxDuration = 30;
+
 // GET /api/games/popular
 // The 4 RAWG calls run in parallel on the server and are cached for 6 hours,
 // so visitors share one result instead of each making 5 calls.
