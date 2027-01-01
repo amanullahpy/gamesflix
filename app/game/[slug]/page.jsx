@@ -9,7 +9,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
     FaBackspace, FaArrowLeft, FaGlobe, FaCalendarAlt, FaGamepad, FaStar, FaUsers, FaTag,
     FaStore, FaCode, FaReddit, FaTwitch, FaYoutube, FaTrophy, FaWindows,
-    FaTruck, FaCheckCircle, FaExternalLinkAlt, FaChevronDown, FaChevronUp, FaDownload,
+    FaTruck, FaCheckCircle, FaExternalLinkAlt, FaChevronDown, FaChevronUp,
 } from "react-icons/fa";
 
 // Component for rendering system requirements
@@ -73,12 +73,6 @@ const GameDetailPage = ({ params }) => {
     const [requestSent, setRequestSent] = useState(false);
     const [userDetails, setUserDetails] = useState({ name: "", address: "", phone: "" });
     const [activeTab, setActiveTab] = useState("details");
-
-    // Game Name Formatter Function
-    const gameNameFormatter = (gameName) => {
-        if (!gameName) return "";
-        return gameName.toLowerCase().replace(/[:]/g, "").replace(/\s+/g, "-");
-    };
 
     useEffect(() => {
         if (!id) {
@@ -204,8 +198,6 @@ const GameDetailPage = ({ params }) => {
         );
     }
 
-    const formattedGameName = gameNameFormatter(game?.name);
-
     return (
         <motion.div
             variants={fadeIn}
@@ -288,45 +280,32 @@ const GameDetailPage = ({ params }) => {
                             </ul>
                         </motion.section>
 
-                        {/* Download Buttons */}
-                        <motion.section
-                            variants={cardVariants}
-                            initial="initial"
-                            animate="animate"
-                            whileHover="hover"
-                            className="bg-gray-800/90 backdrop-blur-md rounded-xl p-4 sm:p-6 shadow-md border border-gray-700/40"
-                        >
-                            <h3 className="text-xl sm:text-2xl font-bold text-green-400 mb-4 sm:mb-5 flex items-center">
-                                <span className="mr-2">Downloads</span>
-                                <div className="flex-grow h-px bg-gradient-to-r from-green-500 to-transparent"></div>
-                            </h3>
-                            <div className="space-y-3 sm:space-y-4">
-                                <motion.a
-                                    href={`https://fitgirl-repacks.site/${formattedGameName}`}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    variants={buttonVariants}
-                                    whileHover="hover"
-                                    whileTap="tap"
-                                    className="w-full py-3 sm:py-4 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-xl font-semibold flex items-center justify-center space-x-2 shadow-md hover:from-green-700 hover:to-emerald-700 transition-all duration-300"
-                                >
-                                    <FaDownload className="text-lg sm:text-xl" />
-                                    <span>Download from FitGirl</span>
-                                </motion.a>
-                                <motion.a
-                                    href={`https://dodi-repacks.site/${formattedGameName}`}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    variants={buttonVariants}
-                                    whileHover="hover"
-                                    whileTap="tap"
-                                    className="w-full py-3 sm:py-4 bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-xl font-semibold flex items-center justify-center space-x-2 shadow-md hover:from-purple-700 hover:to-indigo-700 transition-all duration-300"
-                                >
-                                    <FaDownload className="text-lg sm:text-xl" />
-                                    <span>Download from DODI</span>
-                                </motion.a>
-                            </div>
-                        </motion.section>
+                        {/* Where to buy: official stores only */}
+                        <section className="card p-4 sm:p-6" aria-labelledby="buy-heading">
+                            <h3 id="buy-heading" className="text-lg sm:text-xl font-semibold text-white mb-1">Where to buy</h3>
+                            <p className="text-sm text-ink-400 mb-4">Official stores listed for this game.</p>
+                            {game?.store_links?.length ? (
+                                <div className="grid gap-2">
+                                    {game.store_links.map((s, i) => (
+                                        <a
+                                            key={s.id}
+                                            href={s.url}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className={`${i === 0 ? "btn-primary" : "btn-secondary"} w-full justify-between`}
+                                        >
+                                            <span className="flex items-center gap-2">
+                                                <FaStore aria-hidden="true" /> {s.name}
+                                            </span>
+                                            <FaExternalLinkAlt className="text-xs" aria-hidden="true" />
+                                            <span className="sr-only">(opens in a new tab)</span>
+                                        </a>
+                                    ))}
+                                </div>
+                            ) : (
+                                <p className="text-sm text-ink-300">No stores are listed for this game on RAWG yet.</p>
+                            )}
+                        </section>
 
                         <div className="lg:hidden">
                             <motion.button
@@ -480,24 +459,28 @@ const GameDetailPage = ({ params }) => {
                             className={`card p-4 sm:p-6 ${activeTab !== "stores" && activeTab !== "details" && "hidden lg:block"}`}
                         >
                             <h2 className="text-xl sm:text-2xl font-bold text-white mb-4 flex items-center">
-                                <span className="mr-2">Available Stores</span>
+                                <span className="mr-2">Available stores</span>
                                 <div className="flex-grow h-px bg-ink-800"></div>
                             </h2>
                             <div className="grid gap-4 sm:grid-cols-2">
-                                {!game?.stores?.length && <p className="text-ink-400 text-sm">No stores listed.</p>}
-                                {game?.stores?.map((s) => (
-                                    <motion.div
+                                {!game?.store_links?.length && <p className="text-ink-400 text-sm">No stores listed.</p>}
+                                {game?.store_links?.map((s) => (
+                                    <a
                                         key={s.id}
-                                        className="bg-ink-850 border border-ink-800 p-3 sm:p-4 rounded-lg flex items-center space-x-3"
+                                        href={s.url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="bg-ink-850 border border-ink-800 hover:border-ink-600 p-3 sm:p-4 rounded-lg flex items-center gap-3 transition-colors"
                                     >
                                         <div className="p-2 bg-ink-800 rounded-lg">
                                             <FaStore className="text-ink-300" aria-hidden="true" />
                                         </div>
-                                        <div>
-                                            <div className="font-semibold text-ink-200 text-sm sm:text-base">{s.store.name}</div>
-                                            <div className="text-xs sm:text-sm text-ink-400">{s.store.domain}</div>
+                                        <div className="min-w-0 flex-1">
+                                            <div className="font-semibold text-ink-200 text-sm sm:text-base">{s.name}</div>
+                                            <div className="text-xs sm:text-sm text-ink-400 truncate">{s.domain}</div>
                                         </div>
-                                    </motion.div>
+                                        <FaExternalLinkAlt className="text-ink-400 text-xs" aria-hidden="true" />
+                                    </a>
                                 ))}
                             </div>
                             <h3 className="text-lg font-semibold text-white mt-6 sm:mt-8 mb-3 flex items-center">
