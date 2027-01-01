@@ -36,10 +36,8 @@ function useGames(params, enabled = true) {
   return { ...state, retry: () => setAttempt((n) => n + 1) };
 }
 
-const secondaryBtn =
-  "inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg bg-gray-700 text-white hover:bg-gray-600";
-const primaryBtn =
-  "inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg bg-purple-600 text-white hover:bg-purple-700";
+const secondaryBtn = "btn-secondary";
+const primaryBtn = "btn-primary";
 
 function ErrorState({ error, onRetry }) {
   const rateLimited = error?.status === 429;
@@ -101,8 +99,8 @@ function HomeContent() {
       role="tab"
       aria-selected={tab === id}
       onClick={() => setParams({ tab: id })}
-      className={`px-4 sm:px-6 py-2.5 rounded-lg font-medium flex items-center text-sm sm:text-base ${
-        tab === id ? "bg-purple-600 text-white" : "text-gray-400 hover:text-white"
+      className={`min-h-[40px] px-4 rounded-md font-medium flex items-center text-sm transition-colors ${
+        tab === id ? "bg-ink-700 text-white" : "text-ink-400 hover:text-white"
       }`}
     >
       <Icon className="mr-2" aria-hidden="true" /> {label}
@@ -120,7 +118,7 @@ function HomeContent() {
           title={`No ${isRecent ? "recent " : ""}games match "${query}"`}
           message={
             isRecent
-              ? "Nothing released in the last two years matches. The All Games tab searches every year."
+              ? "Nothing released in the last two years matches. \u201cAll games\u201d searches every year."
               : "Check the spelling, or try a shorter name like \u201cwitcher\u201d instead of the full title."
           }
           actions={
@@ -141,7 +139,7 @@ function HomeContent() {
       );
     }
     return (
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
         {games.map((game, i) => (
           <GameCard key={game.id} game={game} isRecent={isRecent} priority={i < 3} />
         ))}
@@ -150,42 +148,43 @@ function HomeContent() {
   };
 
   return (
-    <div className="bg-gradient-to-b from-gray-900 to-gray-800 min-h-screen pb-10">
+    <div className="bg-ink-950 min-h-screen pb-10">
       <Navbar />
       <FeaturedSlider />
 
       <SearchBox initialValue={query} onSearch={runSearch} />
 
-      <main className="max-w-7xl mx-auto px-4">
-        <div className="flex justify-center mb-8">
-          <div role="tablist" aria-label="Game lists" className="bg-gray-800 p-1 rounded-xl inline-flex">
-            {tabButton("all", "All Games", FiTrendingUp)}
-            {tabButton("recent", "Recent Games", FiClock)}
+      <main id="main" className="max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
+          <h2 className="text-2xl sm:text-3xl font-bold text-white">{query ? "Search results" : tab === "recent" ? "New releases" : "Top rated games"}</h2>
+          <div role="tablist" aria-label="Game lists" className="bg-ink-900 border border-ink-800 p-1 rounded-lg inline-flex">
+            {tabButton("all", "All games", FiTrendingUp)}
+            {tabButton("recent", "New releases", FiClock)}
           </div>
         </div>
 
         {query && tab === "all" && !all.loading && !all.error && (
-          <div className="mb-8 text-center" aria-live="polite">
+          <div className="mb-6 text-ink-300" aria-live="polite">
             {corrected ? (
-              <p className="text-white text-lg">
+              <p>
                 No results for &ldquo;{query}&rdquo;. Showing results for <strong>&ldquo;{corrected}&rdquo;</strong>.
               </p>
             ) : all.data?.results?.length ? (
-              <p className="text-white text-lg">
+              <p>
                 {all.data.count.toLocaleString()} results for &ldquo;{query}&rdquo;
               </p>
             ) : null}
             {suggestion && (
-              <p className="mt-2 text-gray-300">
+              <p className="mt-1">
                 Did you mean{" "}
-                <button onClick={() => runSearch(suggestion)} className="text-purple-300 underline hover:text-purple-200">
+                <button onClick={() => runSearch(suggestion)} className="text-accent underline hover:text-accent-hover">
                   {suggestion}
                 </button>
                 ?
               </p>
             )}
             {(corrected || all.data?.results?.length > 0) && (
-              <button onClick={clearSearch} className="mt-2 text-purple-300 hover:text-purple-200 text-sm">
+              <button onClick={clearSearch} className="mt-1 text-accent hover:text-accent-hover text-sm">
                 Clear search
               </button>
             )}
@@ -220,10 +219,10 @@ export default function GamingPage() {
   return (
     <Suspense
       fallback={
-        <div className="bg-gradient-to-b from-gray-900 to-gray-800 min-h-screen pb-10">
+        <div className="bg-ink-950 min-h-screen pb-10">
           <Navbar />
           <FeaturedSlider />
-          <div className="max-w-7xl mx-auto px-4 pt-24">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-24">
             <GameGridSkeleton count={9} />
           </div>
         </div>
