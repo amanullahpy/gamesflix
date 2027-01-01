@@ -41,6 +41,30 @@ module.exports = {
       borderRadius: {
         card: "0.75rem",
       },
+      keyframes: {
+        "fade-up": {
+          from: { opacity: "0", transform: "translateY(8px)" },
+          to: { opacity: "1", transform: "translateY(0)" },
+        },
+        "fade-in": {
+          from: { opacity: "0" },
+          to: { opacity: "1" },
+        },
+        "fade-out": {
+          from: { opacity: "1" },
+          to: { opacity: "0" },
+        },
+        "nav-progress": {
+          from: { width: "0%" },
+          to: { width: "85%" },
+        },
+      },
+      animation: {
+        "fade-up": "fade-up 0.4s ease-out backwards",
+        "fade-in": "fade-in 0.3s ease-out backwards",
+        "fade-out": "fade-out 0.3s ease-out forwards",
+        "nav-progress": "nav-progress 3s cubic-bezier(0.1, 0.7, 0.3, 1) forwards",
+      },
       transitionDuration: {
         DEFAULT: "200ms",
       },

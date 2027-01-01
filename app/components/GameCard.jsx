@@ -9,14 +9,15 @@ function scoreStyle(score) {
   return "text-danger border-danger/40";
 }
 
-export default function GameCard({ game, isRecent = false, rank, priority = false }) {
+export default function GameCard({ game, isRecent = false, rank, priority = false, index = 0 }) {
   const year = game.released ? new Date(game.released).getFullYear() : null;
   const genres = game.genres?.map((g) => g.name).join(", ");
 
   return (
     <Link
       href={`/game/${game.id}`}
-      className="group block card overflow-hidden transition-colors hover:border-ink-600 focus-visible:border-accent"
+      className="group block card overflow-hidden transition-[border-color,transform,box-shadow] hover:border-ink-600 motion-safe:hover:-translate-y-1 hover:shadow-xl hover:shadow-black/30 focus-visible:border-accent active:scale-[0.99] motion-safe:animate-fade-up"
+      style={{ animationDelay: `${Math.min(index, 11) * 40}ms` }}
     >
       <div className="relative aspect-[3/2] overflow-hidden bg-ink-800">
         <GameImage

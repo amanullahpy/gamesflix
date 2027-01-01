@@ -141,7 +141,7 @@ function HomeContent() {
     return (
       <div className="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
         {games.map((game, i) => (
-          <GameCard key={game.id} game={game} isRecent={isRecent} priority={i < 3} />
+          <GameCard key={game.id} game={game} isRecent={isRecent} priority={i < 3} index={i} />
         ))}
       </div>
     );

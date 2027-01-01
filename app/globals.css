@@ -5,6 +5,7 @@
 @layer base {
   html {
     color-scheme: dark;
+    -webkit-tap-highlight-color: transparent;
   }
 
   body {
@@ -44,11 +45,22 @@
   .card {
     @apply bg-ink-900 border border-ink-800 rounded-card;
   }
+  /* Buttons feel pressed on tap. */
+  .btn:active {
+    transform: scale(0.98);
+  }
 }
 
 @layer utilities {
   .text-balance {
     text-wrap: balance;
+  }
+  /* Sideways scrolling rows (tabs, chips) without a scrollbar strip. */
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
 }
 
