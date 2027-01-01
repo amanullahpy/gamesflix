@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import {
   FaWindows, FaApple, FaLinux, FaDesktop, FaMicrochip, FaMemory, FaHdd, FaCubes,
-  FaWifi, FaVolumeUp, FaVrCardboard, FaInfoCircle, FaCopy, FaCheck,
+  FaWifi, FaVolumeUp, FaVrCardboard, FaInfoCircle, FaCopy, FaCheck, FaAndroid, FaMobileAlt,
 } from "react-icons/fa";
 import { BsGpuCard } from "react-icons/bs";
 import { compareRequirements, firstSize } from "@/lib/requirements";
@@ -22,6 +22,8 @@ const ROW_ICONS = {
 
 function platformIcon(name = "") {
   const n = name.toLowerCase();
+  if (n.includes("android")) return FaAndroid;
+  if (n === "ios" || n.includes("iphone") || n.includes("ipad")) return FaMobileAlt;
   if (n.includes("mac")) return FaApple;
   if (n.includes("linux")) return FaLinux;
   return FaWindows;
@@ -59,15 +61,30 @@ function Glance({ data, level }) {
   );
 }
 
+function Note({ text }) {
+  const [open, setOpen] = useState(false);
+  const long = text.length > 220;
+  return (
+    <li className="flex gap-2">
+      <FaInfoCircle className="mt-0.5 shrink-0 text-ink-500" aria-hidden="true" />
+      <span className="min-w-0">
+        <span className={long && !open ? "line-clamp-3" : ""}>{text}</span>
+        {long && (
+          <button type="button" onClick={() => setOpen((v) => !v)} className="mt-1 block text-xs font-semibold text-accent hover:text-accent-hover">
+            {open ? "Show less" : "Show all"}
+          </button>
+        )}
+      </span>
+    </li>
+  );
+}
+
 function Notes({ items }) {
   if (!items?.length) return null;
   return (
     <ul className="mt-4 space-y-1.5 text-sm text-ink-400">
       {items.map((n, i) => (
-        <li key={i} className="flex gap-2">
-          <FaInfoCircle className="mt-0.5 shrink-0 text-ink-500" aria-hidden="true" />
-          <span>{n}</span>
-        </li>
+        <Note key={i} text={n} />
       ))}
     </ul>
   );
@@ -97,7 +114,8 @@ export default function SystemRequirements({ platforms = [], gameName = "" }) {
     () =>
       platforms
         .filter((p) => p.requirements?.minimum || p.requirements?.recommended)
-        .map((p) => ({ id: p.platform.id, name: shortName(p.platform.name), data: compareRequirements(p.requirements) })),
+        .map((p) => ({ id: p.platform.id, name: shortName(p.platform.name), data: compareRequirements(p.requirements) }))
+        .sort((a, b) => (b.name === "Windows") - (a.name === "Windows")),
     [platforms]
   );
   const [platformId, setPlatformId] = useState(null);
